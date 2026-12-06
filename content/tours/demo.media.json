@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "bedroom",
+      "kind": "pano",
+      "src": "/tours/demo/bedroom.jpg",
+      "thumb": "/tours/demo/bedroom.thumb.jpg",
+      "width": 5756,
+      "height": 1247,
+      "takenAt": "2026-12-05T14:20:05",
+      "sweepDeg": 360.0,
+      "sweepSource": "manual",
+      "panoData": {
+        "fullWidth": 5756,
+        "fullHeight": 2878,
+        "croppedWidth": 5756,
+        "croppedHeight": 1247,
+        "croppedX": 0,
+        "croppedY": 815
+      },
+      "original": "bedroom.jpg",
+      "signature": "416430-1796509130"
+    },
+    {
+      "id": "kitchen",
+      "kind": "pano",
+      "src": "/tours/demo/kitchen.jpg",
+      "thumb": "/tours/demo/kitchen.thumb.jpg",
+      "width": 5756,
+      "height": 1247,
+      "takenAt": "2026-12-05T14:11:40",
+      "sweepDeg": 360.0,
+      "sweepSource": "xmp",
+      "panoData": {
+        "fullWidth": 5756,
+        "fullHeight": 2878,
+        "croppedWidth": 5756,
+        "croppedHeight": 1247,
+        "croppedX": 0,
+        "croppedY": 815
+      },
+      "poseHeading": 80.0,
+      "original": "kitchen.jpg",
+      "signature": "382603-1796509130"
+    },
+    {
+      "id": "living",
+      "kind": "pano",
+      "src": "/tours/demo/living.jpg",
+      "thumb": "/tours/demo/living.thumb.jpg",
+      "width": 5756,
+      "height": 1247,
+      "takenAt": "2026-12-05T14:02:10",
+      "sweepDeg": 360.0,
+      "sweepSource": "xmp",
+      "panoData": {
+        "fullWidth": 5756,
+        "fullHeight": 2878,
+        "croppedWidth": 5756,
+        "croppedHeight": 1247,
+        "croppedX": 0,
+        "croppedY": 815
+      },
+      "poseHeading": 20.0,
+      "original": "living.jpg",
+      "signature": "405087-1796509129"
+    },
+    {
+      "id": "finishes",
+      "kind": "photo",
+      "src": "/tours/demo/finishes.jpg",
+      "thumb": "/tours/demo/finishes.thumb.jpg",
+      "width": 1600,
+      "height": 1200,
+      "takenAt": "2026-12-05T14:13:20",
+      "original": "finishes.jpg",
+      "signature": "76641-1796509130"
+    },
+    {
+      "id": "living-day",
+      "kind": "photo",
+      "src": "/tours/demo/living-day.jpg",
+      "thumb": "/tours/demo/living-day.thumb.jpg",
+      "width": 1600,
+      "height": 1200,
+      "takenAt": "2026-12-05T14:05:00",
+      "original": "living-day.jpg",
+      "signature": "49055-1796509130"
+    },
+    {
+      "id": "living-evening",
+      "kind": "photo",
+      "src": "/tours/demo/living-evening.jpg",
+      "thumb": "/tours/demo/living-evening.thumb.jpg",
+      "width": 1600,
+      "height": 1200,
+      "takenAt": "2026-12-05T19:40:30",
+      "original": "living-evening.jpg",
+      "signature": "56034-1796509130"
+    },
+    {
+      "id": "wardrobe",
+      "kind": "photo",
+      "src": "/tours/demo/wardrobe.jpg",
+      "thumb": "/tours/demo/wardrobe.thumb.jpg",
+      "width": 1600,
+      "height": 1200,
+      "takenAt": "2026-12-05T14:22:45",
+      "original": "wardrobe.jpg",
+      "signature": "65005-1796509130"
+    },
+    {
+      "id": "tap",
+      "kind": "clip",
+      "src": "/tours/demo/tap.mp4",
+      "poster": "/tours/demo/tap.poster.jpg",
+      "thumb": "/tours/demo/tap.poster.jpg",
+      "width": 1280,
+      "height": 720,
+      "takenAt": "2026-12-05T14:15:00",
+      "durationS": 4.0,
+      "original": "tap.mp4",
+      "signature": "600202-1796509130"
+    }
+  ],
+  "errors": [],
+  "cover": {
+    "src": "/tours/demo/og.jpg",
+    "from": "living-day"
+  }
+}
