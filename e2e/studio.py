@@ -295,11 +295,16 @@ with sync_playwright() as p:
         # Signed out, the Studio pages must not carry Studio data in
         # their source either, not just hide it behind the login (#5).
         for path, markers in (("/studio", ("tour-tile", TITLE)),
-                              (f"/studio/{SLUG}", ("northDeg", "landmarks", "clip-gps")),
+                              (f"/studio/{SLUG}", ("northDeg", "landmarks", "clip-gps", TITLE)),
                               ("/studio/stats", ("bars__label", TITLE))):
-            leaked = [m for m in markers if m in page.request.get(f"{BASE}{path}").text()]
-            c.check(not leaked, f"{path.replace(SLUG, '<tour>')} sends no Studio data when signed out"
-                    + (f" (found {leaked})" if leaked else ""))
+            r = page.request.get(f"{BASE}{path}")
+            body = r.text()
+            leaked = [m for m in markers if m in body]
+            locked = r.status == 200 and 'name="password"' in body
+            c.check(locked and not leaked,
+                    f"{path.replace(SLUG, '<tour>')} shows only the sign-in when signed out"
+                    + (f" (found {leaked})" if leaked else "")
+                    + ("" if locked else f" (HTTP {r.status}, no sign-in form)"))
     except Exception:
         c.crashed(page)
     finally:
