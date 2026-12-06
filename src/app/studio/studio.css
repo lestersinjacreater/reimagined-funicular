@@ -372,10 +372,6 @@
   grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(56px, 0.7fr)) auto;
 }
 
-.row--fact {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(110px, 0.8fr) auto;
-}
-
 .item {
   display: flex;
   align-items: center;

@@ -48,9 +48,11 @@ export function HotspotSheet({ hotspot, stopName, onClose }: Props) {
           <div>
             <p className="sheet__room">{stopName}</p>
             <h2 className="sheet__title">{title}</h2>
-            <p className="sheet__meta">
-              {taken && hotspot.kind !== "swap" && <span>{taken}</span>}
-            </p>
+            {taken && hotspot.kind !== "swap" && (
+              <p className="sheet__meta">
+                <span>{taken}</span>
+              </p>
+            )}
           </div>
           <button
             ref={closeRef}

@@ -44,7 +44,7 @@ is copied in when the database is empty.
 
 | Variable | Needed? | What it does |
 |---|---|---|
-| `DATABASE_URL` | yes | Postgres for tours, media, numbers (pooled URL is fine) |
+| `DATABASE_URL` | yes | Postgres for tours and media (pooled URL is fine) |
 | `STUDIO_PASSWORD` | yes | turns the Studio on. Without it the Studio is off online |
 | `NEXT_PUBLIC_SITE_URL` | no | a custom domain, for embed codes and link previews (otherwise Vercel's production domain) |
 | `TOUR_UTC_OFFSET` | no | time zone of capture times, in hours (default `3`, Nairobi) |
@@ -152,9 +152,7 @@ How we build (rules, testing, definition of done): see
   at the real doors. Walking through one keeps you
   facing the same way you were facing in the real
   house.
-- **Facts and details** say where they came from
-  (Measured, Photographed, Agent says, Illustrative).
-  **Capture times** come from the files themselves.
+- **Capture times** come from the files themselves.
 
 ## Where things are
 
