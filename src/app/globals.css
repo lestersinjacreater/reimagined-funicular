@@ -979,3 +979,12 @@ button {
   font-size: 8px;
   font-style: normal;
 }
+
+/* The tour inside the Studio's Preview tab: a box, not the whole screen.
+   The transform makes the tour's pop-ups stay inside the box. */
+.tour.tour--inline {
+  position: relative;
+  height: min(78vh, 760px);
+  border-radius: 16px;
+  transform: translateZ(0);
+}

@@ -1,27 +1,13 @@
 import Link from "next/link";
-import { listSlugs, readTour } from "@/features/content/store";
+import { listTours } from "@/features/content/store";
 import { NewTourForm } from "@/features/studio/NewTourForm";
 
 export default async function StudioHome() {
-  const tours = [];
-  const broken: string[] = [];
-  for (const slug of await listSlugs()) {
-    try {
-      const found = await readTour(slug);
-      if (found) tours.push(found);
-    } catch {
-      broken.push(slug);
-    }
-  }
+  const tours = await listTours();
 
   return (
     <main className="studio__page">
       <h1>Tours</h1>
-      {broken.map((slug) => (
-        <p key={slug} className="notice notice--error">
-          content/tours/{slug}.json can&apos;t be read. Fix or delete it.
-        </p>
-      ))}
       {tours.length > 0 && (
         <ul className="tour-list">
           {tours.map(({ doc, media }) => (

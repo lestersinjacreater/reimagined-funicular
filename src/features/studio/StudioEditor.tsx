@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { MediaManifest, TourDoc } from "@/features/content/schema";
+import { compileTour } from "@/features/tour/compile";
+import { TourExperience } from "@/features/tour/TourExperience";
 import { InfoPanel } from "./InfoPanel";
 import { MediaPanel } from "./MediaPanel";
 import { PlanPanel } from "./PlanPanel";
@@ -15,7 +17,8 @@ const TABS = [
   { id: "plan", label: "2. Floor plan" },
   { id: "spots", label: "3. Spots" },
   { id: "info", label: "4. Tour info" },
-  { id: "publish", label: "5. Publish" },
+  { id: "preview", label: "5. Preview" },
+  { id: "publish", label: "6. Publish" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -23,7 +26,9 @@ type Props = { initialDoc: TourDoc; initialMedia: MediaManifest };
 
 export function StudioEditor({ initialDoc, initialMedia }: Props) {
   const editor = useTourEditor(initialDoc, initialMedia);
-  const { doc, dirty, saving, error, save } = editor;
+  const { doc, media, dirty, saving, error, save } = editor;
+  // The preview shows unsaved edits too: what viewers will see.
+  const preview = useMemo(() => compileTour(doc, media), [doc, media]);
   const [tab, setTab] = useState<Tab>(() =>
     initialMedia.items.length === 0 ? "media" : initialDoc.plan.rooms.length === 0 ? "plan" : "spots"
   );
@@ -38,9 +43,9 @@ export function StudioEditor({ initialDoc, initialMedia }: Props) {
         <button type="button" className="btn btn--primary" onClick={() => save()} disabled={saving || !dirty}>
           Save
         </button>
-        <a className="btn" href={`/t/${doc.slug}`} target="_blank" rel="noreferrer">
+        <button type="button" className="btn" onClick={() => setTab("preview")}>
           Preview
-        </a>
+        </button>
         <Link className="btn" href="/studio/stats">
           Numbers
         </Link>
@@ -62,6 +67,14 @@ export function StudioEditor({ initialDoc, initialMedia }: Props) {
         {tab === "plan" && <PlanPanel editor={editor} />}
         {tab === "spots" && <SpotsPanel editor={editor} />}
         {tab === "info" && <InfoPanel editor={editor} />}
+        {tab === "preview" &&
+          (preview.stops.length === 0 ? (
+            <p className="notice">Add a spot (a panorama) to see the tour.</p>
+          ) : (
+            <div className="preview-frame" data-testid="preview">
+              <TourExperience tour={preview} mode="preview" />
+            </div>
+          ))}
         {tab === "publish" && <PublishPanel editor={editor} />}
       </section>
     </main>

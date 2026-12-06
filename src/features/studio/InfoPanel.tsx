@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SOURCES, SOURCE_LABELS, type Source } from "@/features/content/schema";
 import { isPlaceholderPhone } from "@/features/tour/format";
-import { runImport } from "./api";
+import { mediaAction } from "./api";
 import { TextField } from "./fields";
 import type { Editor } from "./useTourEditor";
 
@@ -20,7 +20,7 @@ export function InfoPanel({ editor }: { editor: Editor }) {
   const makeCover = async () => {
     setCoverMsg("Making the cover…");
     try {
-      const { media: fresh } = await runImport(doc.slug, { cover: coverFrom });
+      const { media: fresh } = await mediaAction(doc.slug, { action: "cover", id: coverFrom });
       setMedia(fresh);
       setCoverVersion(Date.now());
       setCoverMsg(null);
@@ -40,11 +40,17 @@ export function InfoPanel({ editor }: { editor: Editor }) {
     <div className="split">
       <div>
         <div className="box">
-          <h3>The listing</h3>
+          <h3>The property</h3>
           <TextField label="Title" name="title" value={doc.title} maxLength={80} onChange={(v) => update((d) => (d.title = v))} />
           <TextField label="Area" name="area" value={doc.area} maxLength={80} placeholder="Kilimani, Nairobi" onChange={(v) => update((d) => (d.area = v))} />
+          <TextField label="Short summary (link previews)" name="summary" value={doc.summary} maxLength={300} multiline onChange={(v) => update((d) => (d.summary = v))} />
+        </div>
+
+        <div className="box">
+          <h3>Listing extras (optional)</h3>
+          <p className="hint-text">Leave these empty for agents&apos; websites: the tour then shows no price and no WhatsApp button.</p>
           <label className="field">
-            <span>Price in KES (leave empty for &quot;price on request&quot;)</span>
+            <span>Price in KES</span>
             <input
               type="text"
               inputMode="numeric"
@@ -56,7 +62,6 @@ export function InfoPanel({ editor }: { editor: Editor }) {
               }}
             />
           </label>
-          <TextField label="Short summary (link previews)" name="summary" value={doc.summary} maxLength={300} multiline onChange={(v) => update((d) => (d.summary = v))} />
           <TextField label="Agent's name" name="agent" value={doc.agentName} maxLength={60} onChange={(v) => update((d) => (d.agentName = v))} />
           <TextField
             label="Agent's WhatsApp number (international, no +)"

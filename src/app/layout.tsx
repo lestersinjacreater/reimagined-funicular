@@ -7,11 +7,13 @@ import "@photo-sphere-viewer/virtual-tour-plugin/index.css";
 import "./globals.css";
 
 // Absolute URLs are needed for WhatsApp/Facebook link previews.
+// On Vercel, prefer the production domain: per-deployment URLs can
+// sit behind Vercel's login, and link previews can't fetch from there.
+const vercelHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000");
+  (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

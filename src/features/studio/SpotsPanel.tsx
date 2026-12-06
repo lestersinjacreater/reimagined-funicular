@@ -11,7 +11,7 @@ import {
 import { fitHeading, roomAt, type Pt } from "@/features/geometry/plan";
 import { spotHeading } from "@/features/tour/compile";
 import { escapeHtml, hotspotHtml } from "@/features/tour/to-nodes";
-import { runImport } from "./api";
+import { mediaAction } from "./api";
 import { DetailEditor } from "./DetailEditor";
 import { Num, TextField } from "./fields";
 import { uniqueId } from "./ids";
@@ -202,7 +202,7 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
     setBusy("Re-processing the panorama…");
     setMessage(null);
     try {
-      const result = await runImport(doc.slug, { only: pano.id, sweep });
+      const result = await mediaAction(doc.slug, { action: "sweep", id: pano.id, sweep });
       const fresh = result.media.items.find((m) => m.id === pano.id);
       const now = fresh?.sweepDeg ?? sweep;
       const factor = now / old;
@@ -323,7 +323,7 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
                   if (view) changeSpot((s) => (s.startYaw = view.yaw));
                 }}
               >
-                Start buyers here
+                Start viewers here
               </button>
             </div>
 
@@ -396,7 +396,7 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
             </div>
 
             <div className="box">
-              <h3>Details buyers can tap</h3>
+              <h3>Details viewers can tap</h3>
               {spot.hotspots.length === 0 && !draft && <p className="hint-text">None yet. Use “Add detail”.</p>}
               <ul className="rows">
                 {spot.hotspots.map((h, i) => (
@@ -473,7 +473,7 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
           <div className="box" style={{ marginTop: 14 }}>
             <h3>This spot</h3>
             <TextField label="Name" name="spot-name" value={spot.name} maxLength={60} onChange={(v) => changeSpot((s) => (s.name = v))} />
-            <TextField label="Caption buyers read" name="spot-caption" value={spot.caption} maxLength={280} multiline onChange={(v) => changeSpot((s) => (s.caption = v))} />
+            <TextField label="Caption viewers read" name="spot-caption" value={spot.caption} maxLength={280} multiline onChange={(v) => changeSpot((s) => (s.caption = v))} />
             <div className="field-row">
               <Num label="x (m)" name="spot-x" value={spot.x} onChange={(v) => changeSpot((s) => (s.x = v))} />
               <Num label="y (m)" name="spot-y" value={spot.y} onChange={(v) => changeSpot((s) => (s.y = v))} />
@@ -483,7 +483,7 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
 
             {others.length > 0 && (
               <>
-                <h3>Buyers can walk to</h3>
+                <h3>Viewers can walk to</h3>
                 <ul className="rows">
                   {others.map((o) => {
                     const c = connectionWith(o.id);

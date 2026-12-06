@@ -39,7 +39,7 @@ export function NewTourForm() {
     <form className="new-tour" onSubmit={submit}>
       <h2>New tour</h2>
       <label className="field">
-        <span>Title buyers will see</span>
+        <span>Title viewers will see</span>
         <input
           type="text"
           name="title"

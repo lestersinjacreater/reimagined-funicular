@@ -9,6 +9,9 @@ import { SourceTag } from "./SourceTag";
 export function FactsPanel({ tour }: { tour: Tour }) {
   const [open, setOpen] = useState(false);
 
+  // Nothing to show: no price and no facts.
+  if (tour.priceKes === null && tour.facts.length === 0) return null;
+
   return (
     <aside className={open ? "facts is-open" : "facts"}>
       <button
@@ -18,7 +21,7 @@ export function FactsPanel({ tour }: { tour: Tour }) {
         onClick={() => setOpen((value) => !value)}
       >
         <span className="facts__price">
-          {tour.priceKes === null ? "Price on request" : formatKes(tour.priceKes)}
+          {tour.priceKes === null ? "Details" : formatKes(tour.priceKes)}
         </span>
         <span className="facts__area">{tour.area}</span>
         <span className="facts__more" aria-hidden="true">

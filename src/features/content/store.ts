@@ -1,100 +1,130 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import {
   MediaManifest,
   TourDoc,
   emptyMedia,
-  type TourDoc as TourDocType,
+  newTourDoc,
+  type MediaManifest as MediaManifestT,
+  type TourDoc as TourDocT,
 } from "./schema";
 import { compileTour } from "@/features/tour/compile";
+import { db, hasDatabase } from "@/features/db/sql";
+import demoDoc from "../../../content/tours/demo.json";
+import demoMedia from "../../../content/tours/demo.media.json";
 
 /**
- * Reads and writes tour files. Server only: the buyer pages use it at
- * build time, the Studio's API routes use it while you edit.
+ * Where tours live: the database (DATABASE_URL). Without one, the
+ * built-in demo still shows, read-only, so the site is never empty.
  */
 
-export const ROOT = process.cwd();
-export const CONTENT_DIR = path.join(ROOT, "content", "tours");
-
-export const tourFile = (slug: string) => path.join(CONTENT_DIR, `${slug}.json`);
-export const mediaFile = (slug: string) =>
-  path.join(CONTENT_DIR, `${slug}.media.json`);
+export type Stored = { doc: TourDocT; media: MediaManifestT };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const isSlug = (slug: string) => SLUG.test(slug);
 
-async function readJson(file: string): Promise<unknown | null> {
-  try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new Error(`Can't read ${path.relative(ROOT, file)}: ${error}`);
-  }
-}
+/** Built into the app (its photos are in public/tours/demo/). */
+export const BUILT_IN: Stored[] = [
+  { doc: TourDoc.parse(demoDoc), media: MediaManifest.parse(demoMedia) },
+];
 
-export async function listSlugs(): Promise<string[]> {
-  try {
-    const names = await fs.readdir(CONTENT_DIR);
-    return names
-      .filter((n) => n.endsWith(".json") && !n.endsWith(".media.json"))
-      .map((n) => n.slice(0, -".json".length))
-      .filter(isSlug)
-      .sort();
-  } catch {
-    return [];
-  }
-}
+let seeded: Promise<void> | null = null;
 
-export async function readTour(slug: string) {
-  if (!isSlug(slug)) return null;
-  const raw = await readJson(tourFile(slug));
-  if (raw === null) return null;
-  const parsed = TourDoc.safeParse(raw);
-  if (!parsed.success) {
-    throw new Error(
-      `content/tours/${slug}.json is invalid: ${parsed.error.issues
-        .slice(0, 3)
-        .map((i) => `${i.path.join(".")} ${i.message}`)
-        .join("; ")}`
-    );
-  }
-  const rawMedia = await readJson(mediaFile(slug));
-  const media = rawMedia ? MediaManifest.parse(rawMedia) : emptyMedia();
-  return { doc: parsed.data, media };
-}
-
-export async function readMediaOnly(slug: string) {
-  const raw = await readJson(mediaFile(slug));
-  return raw ? MediaManifest.parse(raw) : emptyMedia();
-}
-
-export async function writeTourDoc(doc: TourDocType): Promise<void> {
-  await fs.mkdir(CONTENT_DIR, { recursive: true });
-  const file = tourFile(doc.slug);
-  const temp = `${file}.tmp`;
-  // Write then rename, so a crash never leaves half a file.
-  await fs.writeFile(temp, JSON.stringify(doc, null, 2) + "\n");
-  await fs.rename(temp, file);
-}
-
-/** Tours buyers may see: published ones (and drafts while developing). */
-export async function listPublicTours() {
-  const showDrafts = process.env.NODE_ENV === "development";
-  const tours = [];
-  for (const slug of await listSlugs()) {
-    const found = await readTour(slug);
-    if (found && (found.doc.published || showDrafts)) {
-      tours.push({ ...found, tour: compileTour(found.doc, found.media) });
+/** The database, with the demo copied in the first time it's empty. */
+async function tours() {
+  const sql = await db();
+  seeded ??= (async () => {
+    const [{ n }] = await sql`SELECT count(*)::int AS n FROM tours`;
+    if (n > 0) return;
+    for (const t of BUILT_IN) {
+      await sql`
+        INSERT INTO tours (slug, doc, media)
+        VALUES (${t.doc.slug}, ${sql.json(t.doc)}, ${sql.json(t.media)})
+        ON CONFLICT (slug) DO NOTHING`;
     }
-  }
-  return tours;
+  })().catch((error) => {
+    seeded = null;
+    throw error;
+  });
+  await seeded;
+  return sql;
+}
+
+function parseRow(row: { doc: unknown; media: unknown }): Stored {
+  return { doc: TourDoc.parse(row.doc), media: MediaManifest.parse(row.media) };
+}
+
+export async function listTours(): Promise<Stored[]> {
+  if (!hasDatabase()) return BUILT_IN;
+  const sql = await tours();
+  const rows = await sql`SELECT doc, media FROM tours ORDER BY updated_at DESC`;
+  return rows.flatMap((row) => {
+    try {
+      return [parseRow(row as { doc: unknown; media: unknown })];
+    } catch {
+      return [];
+    }
+  });
+}
+
+export async function readTour(slug: string): Promise<Stored | null> {
+  if (!isSlug(slug)) return null;
+  if (!hasDatabase()) return BUILT_IN.find((t) => t.doc.slug === slug) ?? null;
+  const sql = await tours();
+  const [row] = await sql`SELECT doc, media FROM tours WHERE slug = ${slug}`;
+  return row ? parseRow(row as { doc: unknown; media: unknown }) : null;
+}
+
+export async function createTour(slug: string, title: string): Promise<TourDocT> {
+  const sql = await tours();
+  const doc = newTourDoc(slug, title);
+  const rows = await sql`
+    INSERT INTO tours (slug, doc, media)
+    VALUES (${slug}, ${sql.json(doc)}, ${sql.json(emptyMedia())})
+    ON CONFLICT (slug) DO NOTHING
+    RETURNING slug`;
+  if (rows.length === 0) throw new Error(`A tour called "${slug}" already exists.`);
+  return doc;
+}
+
+export async function saveTourDoc(doc: TourDocT): Promise<void> {
+  const sql = await tours();
+  const rows = await sql`
+    UPDATE tours SET doc = ${sql.json(doc)}, updated_at = now()
+    WHERE slug = ${doc.slug}
+    RETURNING slug`;
+  if (rows.length === 0) throw new Error("No such tour.");
+}
+
+/**
+ * Changes a tour's media list inside a transaction, so uploads that
+ * finish at the same moment can't overwrite each other.
+ */
+export async function updateMedia(
+  slug: string,
+  change: (media: MediaManifestT) => void
+): Promise<MediaManifestT> {
+  const sql = await tours();
+  return sql.begin(async (tx) => {
+    const [row] = await tx`SELECT media FROM tours WHERE slug = ${slug} FOR UPDATE`;
+    if (!row) throw new Error("No such tour.");
+    const media = MediaManifest.parse(row.media);
+    change(media);
+    await tx`
+      UPDATE tours SET media = ${tx.json(media)}, updated_at = now()
+      WHERE slug = ${slug}`;
+    return media;
+  });
+}
+
+/** Published tours, ready for the viewer. */
+export async function listPublicTours() {
+  const all = await listTours().catch(() => BUILT_IN);
+  return all
+    .filter((t) => t.doc.published)
+    .map((t) => ({ ...t, tour: compileTour(t.doc, t.media) }));
 }
 
 export async function loadPublicTour(slug: string) {
-  const found = await readTour(slug);
-  if (!found) return null;
-  if (!found.doc.published && process.env.NODE_ENV !== "development") {
-    return null;
-  }
+  const found = await readTour(slug).catch(() => BUILT_IN.find((t) => t.doc.slug === slug) ?? null);
+  if (!found || !found.doc.published) return null;
   return compileTour(found.doc, found.media);
 }

@@ -135,9 +135,11 @@ test("checklist blocks publishing on errors and passes good spots", () => {
   assert.equal(canPublish(checkTour(fixedDoc(), media)), true);
 });
 
-test("a placeholder WhatsApp number blocks publishing", () => {
-  const draft = { ...fixedDoc(), whatsapp: "" };
-  assert.equal(canPublish(checkTour(draft, media)), false);
+test("WhatsApp is optional: empty is fine, half-typed is a warning", () => {
+  assert.equal(canPublish(checkTour({ ...fixedDoc(), whatsapp: "" }, media)), true);
+  const half = checkTour({ ...fixedDoc(), whatsapp: "2547" }, media);
+  assert.equal(canPublish(half), true);
+  assert.ok(half.some((c) => c.level === "warn" && /WhatsApp/.test(c.text)));
 });
 
 /** The test tour without its deliberate mistakes. */

@@ -46,6 +46,18 @@ export function useTourEditor(initialDoc: TourDoc, initialMedia: MediaManifest) 
     }
   }, []);
 
+  /** Applies a change and saves straight away (e.g. Publish). */
+  const saveWith = useCallback(
+    (change: (draft: TourDoc) => void) => {
+      const next = structuredClone(docRef.current);
+      change(next);
+      docRef.current = next;
+      setDoc(next);
+      return save();
+    },
+    [save]
+  );
+
   // Ctrl+S / Cmd+S saves; leaving with unsaved changes asks first.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -68,7 +80,7 @@ export function useTourEditor(initialDoc: TourDoc, initialMedia: MediaManifest) 
   }, [save]);
 
 
-  return { doc, media, setMedia, update, save, dirty, saving, error, setError };
+  return { doc, media, setMedia, update, save, saveWith, dirty, saving, error, setError };
 }
 
 export type Editor = ReturnType<typeof useTourEditor>;

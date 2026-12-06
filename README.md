@@ -1,60 +1,57 @@
 # House Tour Studio (MVP)
 
-Walkable, accurate house tours from **phone photos**.
-No 360 camera needed.
+Make walkable, accurate house tours from **phone
+photos**, then put them on any website. No 360 camera
+needed.
 
-- **Buyer site**: one link per property
-  (`/t/<name>`). A guided walk room by room, a floor
-  plan that shows where you are and which way you're
-  looking, details to tap (photos, day/evening, clips,
-  facts), and a WhatsApp button that says which room
-  the buyer is asking about.
-- **Studio** (`/studio`, private): turn phone files
-  into a tour. Import, draw the plan, pin landmarks,
-  add details, publish.
-- **Numbers** (`/studio/stats`): visitors, where they
-  came from, time per room, what they tapped, WhatsApp
-  taps.
+- **Studio** (`/studio`, password): upload the phone's
+  files, draw the floor plan, pin landmarks, add
+  details, **preview**, publish. All in the browser.
+- **Tours** (`/t/<name>`): the tour on its own page.
+  A guided walk room by room, a floor plan that shows
+  where you are and which way you're looking, and
+  details to tap (photos, day/evening, clips, facts).
+- **Embeds** (`/embed/<name>`): the same tour, made
+  to sit inside an agent's website with one `<iframe>`.
+- **Numbers** (`/studio/stats`): viewers, which site
+  they came from, time per room, what they tapped.
 
-Next.js 16 + Photo Sphere Viewer 5 (MIT), Postgres for
-the numbers, Python + Pillow for the photos.
+Next.js 16, Photo Sphere Viewer 5 (MIT), Postgres for
+tours, media and numbers, sharp for the photos.
 
-## 1. Run it
+## 1. Put it online (Vercel + Neon)
 
-Works in GitHub Codespaces (Node 20.9+, Python 3).
+1. Import the repo on vercel.com (Root Directory:
+   the repo root, Framework: Next.js).
+2. **Storage → Create Database → Neon** and connect
+   it to the project. That sets `DATABASE_URL`. Tick
+   Production (and Preview if you use previews).
+3. **Settings → Environment Variables**: add
+   `STUDIO_PASSWORD` (a long password only you know).
+4. **Deployments → Redeploy** so the new settings
+   apply.
+5. Open `https://<your-site>/studio` and sign in.
 
-```bash
-npm install
-pip install -r scripts/requirements.txt
-npm run dev
-```
+The tables are created on first use, and the demo tour
+is copied in when the database is empty.
 
-Open port 3000, then try:
+| Variable | Needed? | What it does |
+|---|---|---|
+| `DATABASE_URL` | yes | Postgres for tours, media, numbers (pooled URL is fine) |
+| `STUDIO_PASSWORD` | yes | turns the Studio on. Without it the Studio is off online |
+| `NEXT_PUBLIC_SITE_URL` | no | your domain, for link previews (Vercel's domain is used otherwise) |
+| `TOUR_UTC_OFFSET` | no | time zone of capture times, in hours (default `3`, Nairobi) |
 
-| Page | What it is |
-|---|---|
-| `/` | the public list of tours |
-| `/t/demo` | the demo tour |
-| `/studio` | the Studio |
-| `/studio/stats` | the numbers |
+## 2. Make a tour
 
-Short video clips also need ffmpeg:
-
-```bash
-sudo apt-get update
-sudo apt-get install -y ffmpeg
-```
-
-## 2. Make a tour in the Studio
-
-1. **Tours → New tour.** The link name becomes
-   `/t/<name>`.
-2. **Media.** Drop the phone's files in (or copy them
-   to `raw/<name>/` and press Import). HEIC is fine.
-   Panoramas, photos and clips are sorted
-   automatically, and GPS is removed from every web
-   copy. The originals stay in `raw/`, which git
-   ignores.
+1. **Tours → New tour.** The name becomes the link:
+   `/t/<name>` and `/embed/<name>`.
+2. **Media → Choose files.** Pick panoramas, photos
+   and short clips straight from the phone (HEIC, JPG,
+   MP4, MOV). Big files go up in 3 MB pieces, one
+   file at a time, up to 80 MB each. The server makes
+   the web copies, sorts them (pano, photo, clip) and
+   removes GPS from every file.
 3. **Floor plan.** Add rooms in metres: x and y are
    the room's top-left corner. Click walls to add
    doors. Set north from Google Maps.
@@ -67,43 +64,59 @@ sudo apt-get install -y ffmpeg
      how far you turned, press **Fix sweep** (or "It
      was a full turn").
    - Add details, tick which spots connect, and press
-     "Start buyers here" for the opening view.
-5. **Tour info.** Price, the agent's WhatsApp, facts
-   (each with where it came from), story order, cover
-   image.
-6. **Publish.** Clear the ✕ items, press Publish, then
-   Save.
+     "Start viewers here" for the opening view.
+5. **Tour info.** Title, area, summary, facts (each
+   with where it came from), story order, cover image.
+   Price, agent and WhatsApp are optional; leave them
+   empty and they don't show.
+6. **Preview.** The tour exactly as viewers will see
+   it, including unsaved changes. Previews are not
+   counted in the numbers.
+7. **Publish.** Clear the ✕ items and press Publish.
+   You get the link and the embed code.
 
-Save any time with the Save button or Ctrl+S.
+Changes save as you go (or press Save / Ctrl+S). A
+published tour updates within seconds of saving.
 
-## 3. Put it online
+## 3. Put a tour on an agent's website
 
-Any Next.js host works. With Vercel:
+Publish gives you this (with your domain and name):
 
-1. Push the project to a GitHub repo.
-2. Import the repo on vercel.com.
-3. Add these environment variables:
-
-| Variable | Value |
-|---|---|
-| `NEXT_PUBLIC_SITE_URL` | your site, e.g. `https://tours.example.com` (for link previews) |
-| `DATABASE_URL` | a Postgres connection string (Neon or Supabase; use their pooled URL) |
-
-The events table is created on first use. Without
-`DATABASE_URL` the site still works; it just doesn't
-store numbers.
-
-After editing tours in the Studio:
-
-```bash
-git add content public
-git commit -m "Update tours"
-git push
+```html
+<iframe
+  src="https://<site>/embed/<name>"
+  title="<tour title>"
+  width="100%" height="560"
+  style="border:0;border-radius:12px"
+  allow="fullscreen" loading="lazy"></iframe>
 ```
 
-To see live numbers in your Studio, put the same
-`DATABASE_URL` in a `.env.local` file in the project.
-That file is git-ignored.
+The agent pastes it where the tour should appear
+(WordPress: a "Custom HTML" block). Views from it
+show in Numbers as `embed:<their site>`. To label a
+link yourself, add `?src=` to it, for example
+`/t/<name>?src=facebook`.
+
+## 4. Run it on your machine (optional)
+
+Works in GitHub Codespaces (Node 20.9+). Make a file
+called `.env.local` with a database to use. A
+separate Neon branch keeps test tours out of the real
+site:
+
+```bash
+DATABASE_URL=postgresql://...
+```
+
+Then:
+
+```bash
+npm install
+npm run dev
+```
+
+Open port 3000. While developing, the Studio doesn't
+ask for a password unless `STUDIO_PASSWORD` is set.
 
 ## Commands
 
@@ -113,10 +126,9 @@ That file is git-ignored.
 | `npm run build` | production build |
 | `npm run start` | run the production build |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | geometry and data tests |
-| `npm run test:py` | importer tests |
-| `npm run import -- <name>` | import `raw/<name>/` without the Studio |
-| `npm run demo:media` | rebuild the demo tour |
+| `npm test` | geometry, media and data tests |
+| `npm run demo:media` | rebuild the demo tour (Python) |
+| `npm run test:py` | tests for the demo scripts |
 
 ## How the accuracy works
 
@@ -140,43 +152,51 @@ That file is git-ignored.
 ## Where things are
 
 ```text
-content/tours/<name>.json        the tour (Studio)
-content/tours/<name>.media.json  imported media
-public/tours/<name>/             web copies
-raw/<name>/                      phone originals
-scripts/import_media.py          the importer
-scripts/make_demo.py             builds the demo
-samples/demo/                    demo "phone" files
-src/app/                         pages and APIs
+Postgres tables
+  tours          each tour + its media list
+  media_files    web copies (/media/<id>.jpg|mp4)
+  uploads,
+  upload_chunks  uploads in progress
+  tour_events    numbers
+content/tours/demo*.json   the built-in demo
+public/tours/demo/         demo web copies
+scripts/                   Python demo tools
+src/app/                   pages and APIs
 src/features/
-  content/    file format and loading
+  db/         Postgres connection + tables
+  media/      uploads, photo/video processing
+  content/    tour format and storage
   geometry/   plan maths (headings, accuracy)
-  tour/       buyer viewer
+  tour/       the viewer (page, embed, preview)
   map/        minimap
   story/      guided story bar
   hotspots/   detail sheets
-  facts/      price, facts, source tags
-  leads/      WhatsApp button
+  facts/      facts and source tags
+  leads/      optional WhatsApp button
   analytics/  events and numbers
   studio/     the Studio
 ```
 
-## Privacy
+## Privacy and safety
 
-- Every web copy is re-encoded without metadata, so
-  phone locations never go online. That includes video
-  location tags.
-- `raw/` (the originals) and `.env.local` are
-  git-ignored.
-- The Studio only runs with `npm run dev`. On the
-  deployed site, every Studio page and API answers
-  "not found".
+- Every photo is re-encoded without metadata, and
+  video location tags are blanked, so phone locations
+  never go online.
+- The Studio and its APIs need the password. Without
+  `STUDIO_PASSWORD` they answer "not found" online.
+- The Studio can't be shown inside other sites. The
+  embed page can, on purpose.
 
 ## Known limits
 
 - Rooms are rectangles. Draw an L-shaped room as two.
 - Phone panoramas have no ceiling or floor.
-- Media lives in the repo. That's fine for dozens of
-  tours; move it to object storage later.
-- One editor (you), no logins. Agents get links.
-- The demo has no WhatsApp number on purpose.
+- Media lives in Postgres. Neon's free plan has
+  0.5 GB, enough for a few dozen tours with short
+  clips. Move media to object storage when it grows.
+- iPhone clips in HEVC don't play in every browser.
+  The Studio warns you. Settings → Camera → Formats →
+  Most Compatible records clips that play everywhere.
+- One password, one editor.
+- Vercel's free Hobby plan is for non-commercial use.
+  Move to Pro before charging agents.

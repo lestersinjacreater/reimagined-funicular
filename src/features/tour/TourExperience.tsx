@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Hotspot, Tour } from "@/features/tour/model";
-import { track } from "@/features/analytics/track";
+import { track, type TrackEvent } from "@/features/analytics/track";
 import { StoryBar } from "@/features/story/StoryBar";
 import { HotspotSheet } from "@/features/hotspots/HotspotSheet";
 import { WhatsAppButton } from "@/features/leads/WhatsAppButton";
@@ -20,7 +20,18 @@ type OpenedVia = "scene" | "list";
 const HINT_MS = 6000;
 
 /** The whole tour page: viewer plus the overlays that sell. */
-export function TourExperience({ tour }: { tour: Tour }) {
+export type TourMode = "page" | "embed" | "preview";
+
+type Props = {
+  tour: Tour;
+  /**
+   * page: the tour's own page. embed: inside an agent's website (no
+   * price or WhatsApp). preview: inside the Studio (nothing recorded).
+   */
+  mode?: TourMode;
+};
+
+export function TourExperience({ tour, mode = "page" }: Props) {
   const controllerRef = useRef<TourController | null>(null);
   const mapRef = useRef<MiniMapHandle>(null);
   const firstId = tour.story[0] ?? tour.stops[0]?.id ?? "";
@@ -33,6 +44,12 @@ export function TourExperience({ tour }: { tour: Tour }) {
     pitch: number;
   } | null>(null);
   const entered = useRef<{ id: string; at: number } | null>(null);
+  const send = useCallback(
+    (event: TrackEvent, data?: Record<string, string | number | boolean>) => {
+      if (mode !== "preview") track(tour.slug, event, data);
+    },
+    [mode, tour.slug]
+  );
 
   const handleStopChange = useCallback(
     (stopId: string) => {
@@ -40,23 +57,23 @@ export function TourExperience({ tour }: { tour: Tour }) {
       const previous = entered.current;
       if (previous?.id === stopId) return;
       if (previous) {
-        track(tour.slug, "stop_time", {
+        send("stop_time", {
           stop: previous.id,
           seconds: Math.round((now - previous.at) / 1000),
         });
       }
       entered.current = { id: stopId, at: now };
-      track(tour.slug, "stop_enter", { stop: stopId });
+      send("stop_enter", { stop: stopId });
       setCurrentId(stopId);
     },
-    [tour.slug]
+    [send]
   );
 
   useEffect(() => {
     setDevMode(new URLSearchParams(window.location.search).has("dev"));
-    track(tour.slug, "tour_open");
+    send("tour_open");
     handleStopChange(firstId);
-  }, [tour.slug, firstId, handleStopChange]);
+  }, [send, firstId, handleStopChange]);
 
   // Time in the last room counts too: send it when the tab is hidden
   // or closed, and start timing afresh if the buyer comes back.
@@ -66,7 +83,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
       if (!current) return;
       const seconds = Math.round((Date.now() - current.at) / 1000);
       if (seconds > 0) {
-        track(tour.slug, "stop_time", { stop: current.id, seconds });
+        send("stop_time", { stop: current.id, seconds });
       }
       entered.current = { id: current.id, at: Date.now() };
     };
@@ -80,7 +97,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [tour.slug]);
+  }, [send]);
 
   // First-time 360 users often don't know they can turn around.
   // The hint goes on their first touch, click or key, or by itself.
@@ -102,7 +119,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
       const stop = tour.stops.find((item) => item.id === stopId);
       const hotspot = stop?.hotspots.find((item) => item.id === hotspotId);
       if (!hotspot) return;
-      track(tour.slug, "hotspot_open", {
+      send("hotspot_open", {
         stop: stopId,
         hotspot: hotspotId,
         kind: hotspot.kind,
@@ -110,7 +127,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
       });
       setOpen({ stopId, hotspot });
     },
-    [tour]
+    [tour, send]
   );
 
   const handleViewerClick = useCallback(
@@ -121,12 +138,12 @@ export function TourExperience({ tour }: { tour: Tour }) {
   );
 
   const goTo = (stopId: string, direction: "next" | "prev") => {
-    track(tour.slug, "story_step", { to: stopId, direction });
+    send("story_step", { to: stopId, direction });
     controllerRef.current?.goTo(stopId);
   };
 
   const jumpFromMap = (stopId: string) => {
-    track(tour.slug, "map_jump", { to: stopId });
+    send("map_jump", { to: stopId });
     controllerRef.current?.goTo(stopId);
   };
 
@@ -161,7 +178,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
   };
 
   return (
-    <main className="tour">
+    <main className={mode === "preview" ? "tour tour--inline" : "tour"}>
       <TourViewer
         tour={tour}
         controllerRef={controllerRef}
@@ -178,7 +195,7 @@ export function TourExperience({ tour }: { tour: Tour }) {
         </p>
       )}
 
-      <FactsPanel tour={tour} />
+      {mode !== "embed" && <FactsPanel tour={tour} />}
 
       {tour.plan && (
         <MiniMap
@@ -191,7 +208,13 @@ export function TourExperience({ tour }: { tour: Tour }) {
       )}
 
       <div className="dock">
-        <WhatsAppButton tour={tour} stop={current} />
+        {mode !== "embed" && (
+          <WhatsAppButton
+            tour={tour}
+            stop={current}
+            onTap={() => send("whatsapp_click", { stop: current.id })}
+          />
+        )}
         <StoryBar
           tour={tour}
           current={current}

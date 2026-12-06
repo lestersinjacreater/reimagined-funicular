@@ -1,38 +1,36 @@
-import { readTour, writeTourDoc } from "@/features/content/store";
+import { readTour, saveTourDoc } from "@/features/content/store";
 import { TourDoc } from "@/features/content/schema";
-import { studioOff } from "@/features/studio/guard";
+import { studioGuard } from "@/features/studio/auth";
+import { fail, refreshTour } from "@/features/studio/http";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: Request, { params }: Ctx) {
-  const off = studioOff();
-  if (off) return off;
+  const denied = await studioGuard();
+  if (denied) return denied;
   const { slug } = await params;
   const found = await readTour(slug);
-  if (!found) return Response.json({ error: "No such tour." }, { status: 404 });
+  if (!found) return fail("No such tour.", 404);
   return Response.json(found);
 }
 
-/** Saves the tour file. Body: { doc } */
+/** Saves the tour. Body: { doc } */
 export async function PUT(request: Request, { params }: Ctx) {
-  const off = studioOff();
-  if (off) return off;
+  const denied = await studioGuard();
+  if (denied) return denied;
   const { slug } = await params;
-  if (!(await readTour(slug))) {
-    return Response.json({ error: "No such tour." }, { status: 404 });
-  }
   const body = (await request.json().catch(() => null)) as { doc?: unknown } | null;
   const parsed = TourDoc.safeParse(body?.doc);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return Response.json(
-      { error: `Not saved: ${issue.path.join(".") || "tour"} ${issue.message}` },
-      { status: 400 }
-    );
+    return fail(`Not saved: ${issue.path.join(".") || "tour"} ${issue.message}`);
   }
-  if (parsed.data.slug !== slug) {
-    return Response.json({ error: "The slug can't change." }, { status: 400 });
+  if (parsed.data.slug !== slug) return fail("The link name can't change.");
+  try {
+    await saveTourDoc(parsed.data);
+  } catch (error) {
+    return fail(error, 404);
   }
-  await writeTourDoc(parsed.data);
+  refreshTour(slug);
   return Response.json({ doc: parsed.data });
 }

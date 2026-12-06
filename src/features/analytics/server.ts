@@ -1,49 +1,9 @@
-import postgres from "postgres";
+import { db, hasDatabase } from "@/features/db/sql";
 import type { EventInput } from "./events";
 
-/**
- * Stores buyer events in Postgres. Set DATABASE_URL (Neon, Supabase
- * or any Postgres) and the table is created on first use.
- */
+export { hasDatabase };
 
-type Sql = ReturnType<typeof postgres>;
-
-let client: Sql | null = null;
-let ready: Promise<unknown> | null = null;
-
-export const hasDatabase = () => Boolean(process.env.DATABASE_URL);
-
-async function db(): Promise<Sql> {
-  if (!client) {
-    client = postgres(process.env.DATABASE_URL!, {
-      max: 3,
-      idle_timeout: 20,
-      connect_timeout: 10,
-      // Works behind connection poolers (Supabase, Neon).
-      prepare: false,
-      onnotice: () => {},
-    });
-  }
-  const sql = client;
-  ready ??= sql`
-    CREATE TABLE IF NOT EXISTS tour_events (
-      id bigserial PRIMARY KEY,
-      at timestamptz NOT NULL DEFAULT now(),
-      tour text NOT NULL,
-      event text NOT NULL,
-      session text NOT NULL,
-      src text NOT NULL,
-      data jsonb NOT NULL DEFAULT '{}'
-    )`
-    .then(() => sql`CREATE INDEX IF NOT EXISTS tour_events_tour_at
-      ON tour_events (tour, at)`)
-    .catch((error) => {
-      ready = null; // try again next time
-      throw error;
-    });
-  await ready;
-  return sql;
-}
+/** Stores viewer events in Postgres (see features/db/sql.ts). */
 
 export async function recordEvent(e: EventInput): Promise<void> {
   const sql = await db();

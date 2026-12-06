@@ -24,7 +24,7 @@ export function parseEvent(body: unknown): EventInput | null {
     return null;
   }
   const src =
-    typeof b.src === "string" && /^[\w.-]{1,40}$/.test(b.src) ? b.src : "direct";
+    typeof b.src === "string" && /^[\w.:-]{1,60}$/.test(b.src) ? b.src : "direct";
 
   const data: EventInput["data"] = {};
   const raw = b.data && typeof b.data === "object" ? b.data : {};

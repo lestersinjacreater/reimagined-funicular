@@ -22,12 +22,9 @@ export function checkTour(doc: TourDoc, media: MediaManifest): Check[] {
   if (doc.spots.length === 0) {
     add("error", "Add at least one spot (a panorama you stood in).");
   }
-  if (isPlaceholderPhone(doc.whatsapp)) {
-    add("error", "Add the agent's WhatsApp number, like 2547XXXXXXXX.");
-  } else {
-    add("ok", "WhatsApp number set.");
+  if (doc.whatsapp && isPlaceholderPhone(doc.whatsapp)) {
+    add("warn", "The WhatsApp number looks incomplete. Leave it empty to hide the button.");
   }
-  if (doc.priceKes === null) add("warn", "No price yet.");
   if (!media.cover) {
     add("warn", "No cover image: link previews will use a panorama.");
   }

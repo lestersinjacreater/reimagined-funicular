@@ -176,7 +176,7 @@ export function DetailEditor({ value, media, onSave, onCancel }: Props) {
         </select>
       </label>
       {h.source === "illustrative" && (
-        <p className="hint-text">Buyers will see an &quot;Illustrative&quot; tag on this.</p>
+        <p className="hint-text">Viewers will see an &quot;Illustrative&quot; tag on this.</p>
       )}
       {error && <p className="notice notice--error">{error}</p>}
       <div className="field-row">

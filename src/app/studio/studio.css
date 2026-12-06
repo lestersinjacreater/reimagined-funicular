@@ -798,3 +798,94 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.studio__narrow {
+  max-width: 600px;
+}
+
+.studio__signout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.studio__signout:hover {
+  color: var(--text);
+}
+
+.preview-frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.embed-code {
+  margin: 0 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* Upload queue */
+.jobs {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.job__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job__state {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.job--done .job__state {
+  color: var(--ok);
+}
+
+.job--failed .job__state {
+  color: var(--error);
+}
+
+.job__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.job__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.job--failed .job__bar > span {
+  background: var(--error);
+}
+
+.job__note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}

@@ -54,10 +54,20 @@ export function track(
   }).catch(() => {});
 }
 
-/** Where the viewer came from, e.g. ?src=tiktok or ?src=whatsapp */
+/** Where the viewer came from: ?src=..., the embedding site, or direct. */
 function readSource(): string {
-  const params = new URLSearchParams(window.location.search);
-  return (params.get("src") ?? "direct").slice(0, 40);
+  const src = new URLSearchParams(window.location.search).get("src");
+  if (src) return src.slice(0, 40);
+  // Inside an agent's website: tag the view with that site's name.
+  if (window.self !== window.top) {
+    try {
+      const host = document.referrer ? new URL(document.referrer).hostname : "";
+      return `embed:${host || "unknown"}`.slice(0, 60);
+    } catch {
+      return "embed";
+    }
+  }
+  return "direct";
 }
 
 let memorySession: string | null = null;

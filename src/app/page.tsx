@@ -2,6 +2,9 @@ import Link from "next/link";
 import { listPublicTours } from "@/features/content/store";
 import { formatKes } from "@/features/tour/format";
 
+// Cached, and refreshed whenever the Studio saves a change.
+export const revalidate = 3600;
+
 export const metadata = {
   title: "House tours",
   description: "Walk through homes before you book a viewing.",
@@ -33,16 +36,13 @@ export default async function Home() {
                   <img src={tour.ogImage} alt="" className="card__img" />
                 )}
                 <span className="card__body">
-                  <span className="card__price">
-                    {tour.priceKes === null
-                      ? "Price on request"
-                      : formatKes(tour.priceKes)}
-                  </span>
+                  {tour.priceKes !== null && (
+                    <span className="card__price">{formatKes(tour.priceKes)}</span>
+                  )}
                   <span className="card__title">{tour.title}</span>
                   <span className="card__meta">
                     {tour.area} · {tour.stops.length}{" "}
                     {tour.stops.length === 1 ? "spot" : "spots"}
-                    {!doc.published && " · draft"}
                   </span>
                 </span>
               </Link>

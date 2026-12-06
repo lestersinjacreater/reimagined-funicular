@@ -102,7 +102,7 @@ export function PlanPanel({ editor }: { editor: Editor }) {
           />
           <p className="hint-text">
             Find the building on Google Maps (north is up there). If the top of your plan points north-east, enter 45. This tells
-            buyers which rooms get morning or afternoon sun.
+            viewers which rooms get morning or afternoon sun.
           </p>
         </div>
       </div>
