@@ -22,9 +22,9 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
-type Props = { initialDoc: TourDoc; initialMedia: MediaManifest };
+type Props = { initialDoc: TourDoc; initialMedia: MediaManifest; siteUrl?: string };
 
-export function StudioEditor({ initialDoc, initialMedia }: Props) {
+export function StudioEditor({ initialDoc, initialMedia, siteUrl }: Props) {
   const editor = useTourEditor(initialDoc, initialMedia);
   const { doc, media, dirty, saving, error, save } = editor;
   // The preview shows unsaved edits too: what viewers will see.
@@ -75,7 +75,7 @@ export function StudioEditor({ initialDoc, initialMedia }: Props) {
               <TourExperience tour={preview} mode="preview" />
             </div>
           ))}
-        {tab === "publish" && <PublishPanel editor={editor} />}
+        {tab === "publish" && <PublishPanel editor={editor} siteUrl={siteUrl} />}
       </section>
     </main>
   );

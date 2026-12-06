@@ -23,9 +23,18 @@ tours, media and numbers, sharp for the photos.
 
 1. Import the repo on vercel.com (Root Directory:
    the repo root, Framework: Next.js).
-2. **Storage → Create Database → Neon** and connect
-   it to the project. That sets `DATABASE_URL`. Tick
-   Production (and Preview if you use previews).
+2. **Storage → Create Database → Neon**, then:
+   - **Region**: Washington, D.C. (US East,
+     `iad1` / `aws-us-east-1`). That's where Vercel
+     runs the server code, and every database query
+     travels between the two.
+   - **Auth**: off (the Studio has its own sign-in).
+     **Plan**: Free.
+   - **Connect a Project**: this project, with
+     Production and Preview ticked. Leave "Create
+     database branch for deployment" unticked.
+
+   That sets `DATABASE_URL`.
 3. **Settings → Environment Variables**: add
    `STUDIO_PASSWORD` (a long password only you know).
 4. **Deployments → Redeploy** so the new settings
@@ -39,7 +48,7 @@ is copied in when the database is empty.
 |---|---|---|
 | `DATABASE_URL` | yes | Postgres for tours, media, numbers (pooled URL is fine) |
 | `STUDIO_PASSWORD` | yes | turns the Studio on. Without it the Studio is off online |
-| `NEXT_PUBLIC_SITE_URL` | no | your domain, for link previews (Vercel's domain is used otherwise) |
+| `NEXT_PUBLIC_SITE_URL` | no | a custom domain, for embed codes and link previews (otherwise Vercel's production domain) |
 | `TOUR_UTC_OFFSET` | no | time zone of capture times, in hours (default `3`, Nairobi) |
 
 ## 2. Make a tour
@@ -100,9 +109,10 @@ link yourself, add `?src=` to it, for example
 ## 4. Run it on your machine (optional)
 
 Works in GitHub Codespaces (Node 20.9+). Make a file
-called `.env.local` with a database to use. A
-separate Neon branch keeps test tours out of the real
-site:
+called `.env.local` with a database to use. Copy the
+connection string from Neon (Storage → your database
+→ Open in Neon → Connect). A separate Neon branch
+keeps test tours out of the real site:
 
 ```bash
 DATABASE_URL=postgresql://...

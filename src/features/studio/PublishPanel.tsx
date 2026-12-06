@@ -5,7 +5,9 @@ import { canPublish, checkTour } from "./checks";
 import type { Editor } from "./useTourEditor";
 
 /** The checklist, publishing, and the link and embed code for agents. */
-export function PublishPanel({ editor }: { editor: Editor }) {
+// siteUrl: the site's public address from the server (see
+// features/site.ts). Empty means use the browser's address.
+export function PublishPanel({ editor, siteUrl = "" }: { editor: Editor; siteUrl?: string }) {
   const { doc, media, saveWith, saving } = editor;
   const checks = checkTour(doc, media);
   const ready = canPublish(checks);
@@ -14,7 +16,7 @@ export function PublishPanel({ editor }: { editor: Editor }) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
 
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(siteUrl || window.location.origin), [siteUrl]);
 
   const page = `${origin}/t/${doc.slug}`;
   const embed = `${origin}/embed/${doc.slug}`;
