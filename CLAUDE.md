@@ -116,10 +116,10 @@ scripts/       Python demo generator; e2e/ tests
 - Vercel caps requests and responses at 4.5 MB: uploads go in 3 MB
   pieces (80 MB a file), web copies stay under 3.8 MB, `/media`
   answers in slices of 4 MB or less (Range).
-- Media lives in Postgres (`media_files`), served from `/media/<id>`
-  with immutable caching; public pages are cached for an hour and
-  refreshed on save. Uploads lose their GPS (photos re-encoded, video
-  location boxes blanked).
+- Media lives in Postgres (`media_files`), served from `/media/<id>`:
+  published tours' files are public (phones cache a year, Vercel an
+  hour); others reach only a signed-in Studio (#9). Pages cache for
+  an hour, refreshed on save. Uploads lose their GPS.
 - Sign-in (signed cookie, 30 days) must be checked in every Studio
   page and API route: a layout check alone still sends the page's
   data (issue #5).

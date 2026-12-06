@@ -100,6 +100,7 @@ uploads = make_upload_files()
 with sync_playwright() as p:
     browser = launch(p)
     ctx = browser.new_context(**DESKTOP)
+    anon = browser.new_context()  # a visitor who isn't signed in
     page = ctx.new_page()
     agent_site = None
     try:
@@ -156,8 +157,10 @@ with sync_playwright() as p:
 
         # ---- served files: cached for good, no GPS, video in ranges
         pano = page.request.get(BASE + items["kitchen"]["src"])
-        c.check(pano.status == 200 and "immutable" in pano.headers.get("cache-control", ""),
-                "photos are served with long caching")
+        c.check(pano.status == 200 and pano.headers.get("cache-control", "").startswith("private"),
+                "draft photos load in the Studio, kept off Vercel's network")
+        c.check(anon.request.get(BASE + items["kitchen"]["src"]).status == 404,
+                "draft photos don't load for signed-out visitors")
         body = pano.body()
         c.check(b"Exif" not in body[:2000] and b"GPano" not in body, "served panorama has no EXIF/XMP")
         big = page.request.get(BASE + items["big-pano"]["src"])
@@ -246,6 +249,11 @@ with sync_playwright() as p:
         c.check(page.locator(".badge--live").count() >= 1, "published with one click")
         code = page.locator("textarea.embed-code").input_value()
         c.check(f"{BASE}/embed/{SLUG}" in code and code.startswith("<iframe"), "embed code points at the embed page")
+        public = anon.request.get(BASE + items["kitchen"]["src"])
+        c.check(public.status == 200
+                and public.headers.get("cache-control") == "public, max-age=31536000, immutable"
+                and public.headers.get("vercel-cdn-cache-control") == "max-age=3600",
+                "published photos are public: phones keep them, Vercel only an hour")
 
         # ---- the published tour, on a phone
         phone = browser.new_context(**PHONE)
@@ -287,6 +295,18 @@ with sync_playwright() as p:
         page.goto(f"{BASE}/studio/stats", wait_until="networkidle")
         c.check(page.locator(".stats-tour h2", has_text=TITLE).count() == 1,
                 "Numbers page shows the test tour when signed in")
+
+        # ---- unpublish: the photos stop loading for the public (#9)
+        page.goto(f"{BASE}/studio/{SLUG}", wait_until="networkidle")
+        page.get_by_role("tab", name="6. Publish").click()
+        page.get_by_role("button", name="Unpublish", exact=True).click()
+        wait_saved(page)
+        c.check(anon.request.get(BASE + items["kitchen"]["src"]).status == 404
+                and anon.request.get(BASE + items["clip-gps"]["src"]).status == 404,
+                "unpublished tour's photos and clips stop loading for the public")
+        c.check(anon.request.get(f"{BASE}/t/{SLUG}").status == 404, "unpublished tour's page is gone")
+        c.check(page.request.get(BASE + items["kitchen"]["src"]).status == 200,
+                "the Studio still loads them")
 
         # ---- sign out
         page.get_by_role("button", name="Sign out").click()

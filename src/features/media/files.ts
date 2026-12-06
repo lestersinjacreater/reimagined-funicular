@@ -3,8 +3,9 @@ import { db } from "@/features/db/sql";
 
 /**
  * Media files live in Postgres (one service to run). Each upload gets
- * a new random id, so a URL never changes meaning and can be cached
- * forever by browsers and Vercel's CDN.
+ * a new random id, so a URL never changes meaning. Who may load a file,
+ * and for how long it may be cached, depends on whether its tour is
+ * published: see access.ts.
  */
 
 const EXT: Record<string, string> = {
@@ -33,8 +34,17 @@ export function fileIdOf(url: string | undefined): string | null {
 export async function fileInfo(id: string) {
   const sql = await db();
   const [row] = await sql`
-    SELECT content_type, size FROM media_files WHERE id = ${id}`;
-  return row ? { contentType: row.content_type as string, size: Number(row.size) } : null;
+    SELECT f.content_type, f.size,
+           coalesce((t.doc->>'published')::boolean, false) AS published
+    FROM media_files f LEFT JOIN tours t ON t.slug = f.tour
+    WHERE f.id = ${id}`;
+  return row
+    ? {
+        contentType: row.content_type as string,
+        size: Number(row.size),
+        published: Boolean(row.published),
+      }
+    : null;
 }
 
 /** Bytes [start, start + length) of a file. */
