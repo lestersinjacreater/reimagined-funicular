@@ -50,9 +50,8 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
 
 - CI is green, there are no console errors, and it's live: merged,
   deployed, live check green.
-- Checked at phone size (360 px wide) with a screenshot in the PR. CI
-  comments phone screenshots on every PR; add your own for any screen
-  they don't show.
+- Checked at 360 px wide with a screenshot in the PR (CI posts phone
+  screenshots; add any screen they miss).
 - Light on mobile data: `e2e/viewer.py` fails if the demo's first
   load passes 650 kB, or 450 kB of code.
 
@@ -62,9 +61,10 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
   week. On Sundays he reviews what shipped and picks the next top 3.
 - One chat per task. Labels: `ready` (do it alone), `needs-lester`
   (his call or a shoot), `live-check` (the daily check failed).
-- Each week Lester shares the visitor stats (rooms viewed, time
-  spent, WhatsApp taps): tell him what buyers actually do. When he
-  asks, explain any part of the code in plain language.
+- Write to Lester in short, plain sentences: what he must do, what
+  you need, or a quick question. Details go in the PR or issue.
+- Each week Lester shares the visitor stats: tell him what buyers
+  actually do. Explain code in plain language when he asks.
 
 ## Stack
 
