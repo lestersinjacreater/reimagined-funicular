@@ -201,9 +201,14 @@ src/features/
 
 - Rooms are rectangles. Draw an L-shaped room as two.
 - Phone panoramas have no ceiling or floor.
-- Media lives in Postgres. Neon's free plan has
-  0.5 GB, enough for a few dozen tours with short
-  clips. Move media to object storage when it grows.
+- Media lives in Postgres. Neon's free plan has 1 GB
+  per project and 5 GB of data transfer a month:
+  plenty for testing and a few dozen tours with short
+  clips. Vercel caches media, so each file is read
+  from the database only now and then. Move media to
+  object storage when it grows.
+- Neon's free plan sleeps after 5 idle minutes; the
+  next visit wakes it in a few hundred milliseconds.
 - iPhone clips in HEVC don't play in every browser.
   The Studio warns you. Settings → Camera → Formats →
   Most Compatible records clips that play everywhere.
