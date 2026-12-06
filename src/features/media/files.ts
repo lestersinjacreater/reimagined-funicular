@@ -35,7 +35,7 @@ export async function fileInfo(id: string) {
   const sql = await db();
   const [row] = await sql`
     SELECT f.content_type, f.size,
-           coalesce((t.doc->>'published')::boolean, false) AS published
+           coalesce(t.doc->'published' = 'true'::jsonb, false) AS published
     FROM media_files f LEFT JOIN tours t ON t.slug = f.tour
     WHERE f.id = ${id}`;
   return row

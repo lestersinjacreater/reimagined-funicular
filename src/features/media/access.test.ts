@@ -11,7 +11,7 @@ test("published files are public; drafts reach only a signed-in Studio", () => {
 
 test("Vercel keeps public files an hour; never keeps drafts or misses", () => {
   const pub = cacheHeaders("public");
-  assert.match(pub["cache-control"], /^public, max-age=31536000, immutable$/);
+  assert.equal(pub["cache-control"], "public, max-age=31536000, s-maxage=3600, immutable");
   assert.equal(pub["vercel-cdn-cache-control"], "max-age=3600");
   assert.match(cacheHeaders("studio")["cache-control"], /^private\b/);
   assert.equal(cacheHeaders("studio")["vercel-cdn-cache-control"], undefined);

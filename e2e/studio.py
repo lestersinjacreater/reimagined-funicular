@@ -251,9 +251,12 @@ with sync_playwright() as p:
         c.check(f"{BASE}/embed/{SLUG}" in code and code.startswith("<iframe"), "embed code points at the embed page")
         public = anon.request.get(BASE + items["kitchen"]["src"])
         c.check(public.status == 200
-                and public.headers.get("cache-control") == "public, max-age=31536000, immutable"
+                and public.headers.get("cache-control") == "public, max-age=31536000, s-maxage=3600, immutable"
                 and public.headers.get("vercel-cdn-cache-control") == "max-age=3600",
-                "published photos are public: phones keep them, Vercel only an hour")
+                "published photos are public: phones keep them, shared caches only an hour")
+        clip = anon.request.get(BASE + items["clip-gps"]["src"], headers={"range": "bytes=0-"})
+        c.check(clip.status == 206 and clip.headers.get("cache-control", "").startswith("public"),
+                "published clips stream for signed-out visitors")
 
         # ---- the published tour, on a phone
         phone = browser.new_context(**PHONE)
@@ -301,12 +304,17 @@ with sync_playwright() as p:
         page.get_by_role("tab", name="6. Publish").click()
         page.get_by_role("button", name="Unpublish", exact=True).click()
         wait_saved(page)
-        c.check(anon.request.get(BASE + items["kitchen"]["src"]).status == 404
+        gone = anon.request.get(BASE + items["kitchen"]["src"])
+        c.check(gone.status == 404 and gone.headers.get("cache-control") == "no-store"
                 and anon.request.get(BASE + items["clip-gps"]["src"]).status == 404,
-                "unpublished tour's photos and clips stop loading for the public")
+                "unpublished tour's photos and clips stop loading for the public (never cached)")
         c.check(anon.request.get(f"{BASE}/t/{SLUG}").status == 404, "unpublished tour's page is gone")
         c.check(page.request.get(BASE + items["kitchen"]["src"]).status == 200,
                 "the Studio still loads them")
+        page.get_by_role("button", name="Publish", exact=True).click()
+        wait_saved(page)
+        c.check(anon.request.get(BASE + items["kitchen"]["src"]).status == 200,
+                "republishing brings them back at once")
 
         # ---- sign out
         page.get_by_role("button", name="Sign out").click()

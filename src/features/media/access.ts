@@ -22,7 +22,9 @@ export const PUBLIC_CDN_SECONDS = 3600;
 export function cacheHeaders(access: MediaAccess): Record<string, string> {
   if (access === "public") {
     return {
-      "cache-control": "public, max-age=31536000, immutable",
+      // Browsers keep a year; any other shared cache (say, Cloudflare
+      // in front of a custom domain) only an hour, via s-maxage.
+      "cache-control": `public, max-age=31536000, s-maxage=${PUBLIC_CDN_SECONDS}, immutable`,
       // Vercel's own cache; takes priority over cache-control there.
       "vercel-cdn-cache-control": `max-age=${PUBLIC_CDN_SECONDS}`,
     };
