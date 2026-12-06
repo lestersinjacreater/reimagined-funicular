@@ -1,0 +1,72 @@
+# Decisions
+
+What's been decided, when and why. Newest at the bottom. When a
+decision changes, add a new entry that says what it replaces; don't
+rewrite history.
+
+## 2026-12-05: Walkable tours, not heavy 3D
+
+**Decision:** tours are phone panoramas joined into a guided walk,
+with a floor plan that shows where you are and which way you're
+facing, plus details to tap (photos, clips, day/evening, facts).
+No 3D models or point clouds.
+
+**Why:** buyers look on phones, often on mobile data. A guided walk
+answers what they want to know (layout, size, what it feels like)
+without big downloads, special cameras or slow processing.
+
+## 2026-12-05: Phone capture before buying cameras
+
+**Decision:** start with Lester's room shot on a phone, then a house
+with a 360 camera (an Insta360), and only later a 3D camera.
+
+**Why:** learn what agents and buyers need with what's already in a
+pocket, and spend on gear only once the software has proved itself.
+
+## 2026-12-05: WhatsApp for leads
+
+**Decision:** a tour can show a WhatsApp button with a ready-made
+message to the agent. It only appears when the tour has a number.
+
+**Why:** agents and buyers already talk on WhatsApp; one tap from the
+tour to a conversation is the shortest path to a viewing.
+
+## 2026-12-06: Software first
+
+**Decision:** build the software to a deployable MVP before shooting
+real houses. Shoot only to test during development.
+
+**Why:** a working tool makes the shoots count: every shoot then
+tests the real flow instead of waiting on unfinished software.
+
+## 2026-12-06: Agents link buyers from social media
+
+**Decision:** agents are the customers and buyers are the viewers.
+Agents post the house on social media (or embed the tour on their
+site) and send buyers to the tour. The product makes content for
+agents; it doesn't sell houses. Price, agent name and WhatsApp are
+optional on each tour.
+
+**Why:** that's how agents already market houses. The tour has to
+fit into their posts and websites, not replace them.
+
+## 2026-12-06: Vercel + Neon
+
+**Decision:** host on Vercel; keep tours, uploaded media and visitor
+numbers in Neon Postgres (media in the database for now). One Studio
+password, editing in the browser.
+
+**Why:** one place for everything, free tiers to start, and nothing
+to install. Limits to watch: Neon's free plan has 1 GB per project
+(move media to object storage as it grows), and Vercel's Hobby plan
+is for non-commercial use (move to Pro before charging agents).
+
+## 2026-12-06: How we build
+
+**Decision:** the repo is the project's memory (CLAUDE.md and this
+file), GitHub Issues is the to-do list, and CI, the daily live check
+and preview links protect the live site. Lester decides, shoots,
+tests on real phones and merges; Claude builds and never merges.
+
+**Why:** work shouldn't depend on chat history, and nothing should
+reach the live site without passing tests and Lester's review.

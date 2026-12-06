@@ -1,0 +1,165 @@
+# Every PR and every push to main: install, type-check, unit tests,
+# production build, then browser tests against a real Postgres.
+# On PRs it also posts the phone-size screenshots as a comment.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Type-check, tests, build, browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: tours
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      # The app reaches Postgres through PgBouncer in transaction mode,
+      # like Neon's pooled DATABASE_URL in production. psql checks go
+      # straight to Postgres (E2E_DB).
+      DATABASE_URL: postgresql://postgres@127.0.0.1:6543/tours
+      E2E_DB: postgresql://postgres@127.0.0.1:5432/tours
+      STUDIO_PASSWORD: ci-password
+      CHROME_PATH: /usr/bin/google-chrome
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            scripts/requirements.txt
+            e2e/requirements.txt
+
+      - name: Install
+        run: |
+          npm ci
+          pip install -r scripts/requirements.txt -r e2e/requirements.txt
+          sudo apt-get update -q
+          sudo apt-get install -y -q pgbouncer postgresql-client
+          google-chrome --version
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: |
+          npm test
+          npm run test:py
+
+      - name: Database setup race
+        env:
+          RACE_SERVER: postgresql://postgres@127.0.0.1:5432
+        run: bash e2e/setup_race.sh
+
+      - name: Start PgBouncer
+        run: |
+          sudo systemctl stop pgbouncer 2>/dev/null || true
+          PG_PORT=5432 PGB_PORT=6543 bash e2e/pgbouncer.sh
+
+      - name: Production build
+        run: npm run build
+
+      - name: Browser tests
+        run: npm run e2e
+
+      - name: Keep screenshots and server log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-screenshots
+          path: |
+            e2e/screenshots/
+            e2e/server.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  screenshots:
+    name: Phone screenshots on the PR
+    needs: test
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: ci-screenshots
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-screenshots
+          path: shots
+
+      # GitHub has no API for uploading images, so the screenshots
+      # live on the ci-screenshots branch (latest run of each PR, no
+      # history) and the comment shows them from there.
+      - name: Publish to the ci-screenshots branch
+        run: |
+          short=${SHA::7}
+          git init -q pages && cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin ci-screenshots; then git checkout -q FETCH_HEAD; fi
+          rm -rf "pr-${PR}"
+          mkdir -p "pr-${PR}/${short}"
+          cp ../shots/screenshots/phone-*.png "pr-${PR}/${short}/"
+          printf 'Phone-size screenshots from CI, one folder per PR (latest run only).\n' > README.md
+          git checkout -q --orphan fresh
+          git add -A
+          git commit -qm "Screenshots for PR #${PR} at ${short}"
+          git push -qf origin fresh:ci-screenshots
+
+      - name: Comment on the PR
+        run: |
+          short=${SHA::7}
+          base="https://raw.githubusercontent.com/${REPO}/ci-screenshots/pr-${PR}/${short}"
+          cell() { echo "<img src=\"${base}/$1.png\" width=\"170\" alt=\"$2\"><br>$2"; }
+          {
+            echo "<!-- phone-screenshots -->"
+            echo "### At phone size (360 px), commit ${short}"
+            echo "From the browser tests on this PR's code (demo tour and a test tour)."
+            echo
+            echo "| Tour | Detail | Clip | On an agent's site |"
+            echo "|---|---|---|---|"
+            echo "| $(cell phone-tour 'First room') | $(cell phone-swap 'Day/evening') | $(cell phone-clip 'Clip') | $(cell phone-agent-site 'Embed') |"
+          } > comment.md
+          existing=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("<!-- phone-screenshots -->")) | .id][0] // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -F body=@comment.md > /dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" -F body=@comment.md > /dev/null
+          fi
