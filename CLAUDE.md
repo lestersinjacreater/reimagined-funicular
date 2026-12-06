@@ -71,7 +71,7 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
 Next.js 16 (App Router), React 19, TypeScript 5.9, zod 4, Photo Sphere
 Viewer 5.15 on three.js, postgres.js 4 (Neon in production, via its
 pooler), sharp + heic-convert for photos; Python (Pillow, pillow-heif,
-Playwright) for the demo and tests. Vercel and CI run Node 26.
+Playwright) for the demo and tests. Node 26 (pinned; Vercel and CI).
 
 ## Commands
 
