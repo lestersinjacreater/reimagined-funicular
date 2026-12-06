@@ -86,3 +86,32 @@ checks big changes, the live check runs after every release, and a
 bad release is reverted first and investigated after. Claude still
 asks Lester before anything that costs money, heavy dependencies,
 deleting real data, or breaking existing tour links or embed codes.
+
+## 2026-12-06: Node 26, pinned
+
+**Decision:** `package.json` pins Node to `26.x`. Vercel and CI both
+run it.
+
+**Why:** the old range (`>=20.9`) let Vercel move to each new major
+version by itself, and a surprise upgrade can break the live site
+with no change to our code.
+
+## 2026-12-06: Previews get their own database
+
+**Decision:** PR previews use a separate Neon branch called `preview`
+instead of the live database. Neon's integration is connected for
+Production only; Preview's `DATABASE_URL` points at the branch.
+
+**Why:** a preview on the live database could change live tables
+before anything is merged, put test tours on the live site, mix test
+visits into the stats, and let a buggy preview damage real tours.
+
+## 2026-12-06: Unpublished tours' photos stop loading
+
+**Decision:** when a tour is unpublished, its photos and clips stop
+loading for the public within an hour. Files of tours that aren't
+published are only served to a signed-in Studio.
+
+**Why:** agents unpublish a house when it's sold or the owner asks,
+and its photos shouldn't stay reachable. A visitor's own browser may
+still keep what it already showed them.
