@@ -114,4 +114,5 @@ published are only served to a signed-in Studio.
 
 **Why:** agents unpublish a house when it's sold or the owner asks,
 and its photos shouldn't stay reachable. A visitor's own browser may
-still keep what it already showed them.
+still keep what it already showed them, and WhatsApp and Facebook
+keep their own copy of a shared link's preview image.
