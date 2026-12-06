@@ -65,7 +65,7 @@ Next.js 16 (App Router), React 19, TypeScript 5.9, zod 4. Photo Sphere
 Viewer 5.15 on three.js. Postgres via postgres.js 4 (Neon in production,
 through its pooler). sharp + heic-convert for photos. Python (Pillow,
 pillow-heif, Playwright) for the demo and browser tests. Vercel hosting;
-Node >= 20.9 (CI: Node 24, Python 3.13).
+Node >= 20.9 (Vercel and CI: Node 26; Python 3.13).
 
 ## Commands
 
