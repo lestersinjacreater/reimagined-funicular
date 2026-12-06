@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -29,7 +30,7 @@ from files import CLIP_LOCATION_BITS, CLIP_TAKEN_LOCAL, make_upload_files
 
 BASE = env("BASE", "http://localhost:3000").rstrip("/")
 PASSWORD = env("STUDIO_PASSWORD")
-DB = env("E2E_DB", env("DATABASE_URL"))
+DB = os.environ.get("E2E_DB") or env("DATABASE_URL")
 AGENT_PORT = 4100
 # A new tour each run, so the test can repeat on the same database.
 TITLE = f"Online test {int(time.time())}"
@@ -282,10 +283,23 @@ with sync_playwright() as p:
         srcs = sql(f"select distinct src from tour_events where tour = '{SLUG}'")
         c.check("embed:127.0.0.1" in srcs.split("\n"), f"embed views are tagged with the agent site ({srcs})")
 
+        # ---- the Numbers page, signed in
+        page.goto(f"{BASE}/studio/stats", wait_until="networkidle")
+        c.check(page.locator(".stats-tour h2", has_text=TITLE).count() == 1,
+                "Numbers page shows the test tour when signed in")
+
         # ---- sign out
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_selector("input[name=password]", timeout=15000)
         c.check(True, "signing out locks the Studio")
+        # Signed out, the Studio pages must not carry Studio data in
+        # their source either, not just hide it behind the login (#5).
+        for path, markers in (("/studio", ("tour-tile", TITLE)),
+                              (f"/studio/{SLUG}", ("northDeg", "landmarks", "clip-gps")),
+                              ("/studio/stats", ("bars__label", TITLE))):
+            leaked = [m for m in markers if m in page.request.get(f"{BASE}{path}").text()]
+            c.check(not leaked, f"{path.replace(SLUG, '<tour>')} sends no Studio data when signed out"
+                    + (f" (found {leaked})" if leaked else ""))
     except Exception:
         c.crashed(page)
     finally:
