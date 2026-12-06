@@ -46,9 +46,6 @@ export function StudioEditor({ initialDoc, initialMedia, siteUrl }: Props) {
         <button type="button" className="btn" onClick={() => setTab("preview")}>
           Preview
         </button>
-        <Link className="btn" href="/studio/stats">
-          Numbers
-        </Link>
       </div>
       {error && <p className="notice notice--error">{error}</p>}
 

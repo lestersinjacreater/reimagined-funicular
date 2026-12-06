@@ -84,16 +84,5 @@ async function migrate(sql: Sql) {
         data bytea NOT NULL,
         PRIMARY KEY (upload_id, idx)
       )`;
-    await tx`
-      CREATE TABLE IF NOT EXISTS tour_events (
-        id bigserial PRIMARY KEY,
-        at timestamptz NOT NULL DEFAULT now(),
-        tour text NOT NULL,
-        event text NOT NULL,
-        session text NOT NULL,
-        src text NOT NULL,
-        data jsonb NOT NULL DEFAULT '{}'
-      )`;
-    await tx`CREATE INDEX IF NOT EXISTS tour_events_tour_at ON tour_events (tour, at)`;
   });
 }

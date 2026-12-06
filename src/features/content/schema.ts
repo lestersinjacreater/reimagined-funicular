@@ -13,22 +13,6 @@ import { z } from "zod";
  * positive pitch looks up.
  */
 
-export const SOURCES = [
-  "measured",
-  "photographed",
-  "agent",
-  "illustrative",
-] as const;
-export const Source = z.enum(SOURCES);
-export type Source = z.infer<typeof Source>;
-
-export const SOURCE_LABELS: Record<Source, string> = {
-  measured: "Measured",
-  photographed: "Photographed",
-  agent: "Agent says",
-  illustrative: "Illustrative",
-};
-
 const Id = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, "Use a-z, 0-9 and dashes only");
@@ -69,7 +53,6 @@ const hotspotBase = {
   yaw: Deg,
   pitch: Deg,
   caption: z.string().max(280).optional(),
-  source: Source,
 };
 
 export const Hotspot = z.discriminatedUnion("kind", [
@@ -113,12 +96,6 @@ export const Connection = z.object({
   via: Id.optional(),
 });
 
-export const Fact = z.object({
-  label: z.string().min(1).max(40),
-  value: z.string().min(1).max(80),
-  source: Source,
-});
-
 export const TourDoc = z.object({
   version: z.literal(1),
   slug: Id,
@@ -126,9 +103,6 @@ export const TourDoc = z.object({
   title: z.string().min(1).max(80),
   area: z.string().max(80).default(""),
   summary: z.string().max(300).default(""),
-  priceKes: z.number().int().nonnegative().nullable().default(null),
-  agentName: z.string().max(60).default(""),
-  whatsapp: z.string().max(20).default(""),
   /** Compass bearing of the top of the plan (0 = plan top is north). */
   northDeg: Deg.default(0),
   plan: z
@@ -140,7 +114,6 @@ export const TourDoc = z.object({
   spots: z.array(Spot).default([]),
   connections: z.array(Connection).default([]),
   story: z.array(Id).default([]),
-  facts: z.array(Fact).default([]),
 });
 
 export type TourDoc = z.infer<typeof TourDoc>;
@@ -150,7 +123,6 @@ export type Spot = z.infer<typeof Spot>;
 export type Landmark = z.infer<typeof Landmark>;
 export type Hotspot = z.infer<typeof Hotspot>;
 export type Connection = z.infer<typeof Connection>;
-export type Fact = z.infer<typeof Fact>;
 
 export const PanoData = z.object({
   fullWidth: z.number().int().positive(),

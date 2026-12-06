@@ -10,7 +10,7 @@ test("every Studio page checks sign-in", () => {
   const pages = readdirSync(dir, { recursive: true })
     .map(String)
     .filter((file) => file.endsWith("page.tsx"));
-  assert.ok(pages.length >= 3, "found the Studio pages");
+  assert.ok(pages.length >= 2, "found the Studio pages");
   for (const page of pages) {
     const source = readFileSync(join(dir, page), "utf8");
     assert.match(source, /await isSignedIn\(\)/, `${page} must check sign-in`);

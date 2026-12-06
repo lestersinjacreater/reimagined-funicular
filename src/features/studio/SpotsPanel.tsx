@@ -179,7 +179,6 @@ export function SpotsPanel({ editor }: { editor: Editor }) {
         label: "",
         yaw,
         pitch,
-        source: "photographed",
         media: photo?.id ?? "",
       });
       setMode(null);

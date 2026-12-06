@@ -1,18 +1,3 @@
-/** 18_500_000 -> "KES 18.5M", 950_000 -> "KES 950K" */
-export function formatKes(amount: number): string {
-  if (amount >= 1_000_000) {
-    const millions = amount / 1_000_000;
-    const text = Number.isInteger(millions)
-      ? millions.toFixed(0)
-      : millions.toFixed(1);
-    return `KES ${text}M`;
-  }
-  if (amount >= 1_000) {
-    return `KES ${Math.round(amount / 1_000)}K`;
-  }
-  return `KES ${amount}`;
-}
-
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -45,9 +30,4 @@ export function formatTakenAt(iso: string | null): string | null {
   if (!iso) return null;
   const time = formatTime(iso);
   return time ? `${formatDate(iso)}, ${time}` : formatDate(iso);
-}
-
-/** True when the number is still the placeholder. */
-export function isPlaceholderPhone(phone: string): boolean {
-  return !/^\d{9,15}$/.test(phone);
 }

@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { SOURCES, SOURCE_LABELS, type Source } from "@/features/content/schema";
-import { isPlaceholderPhone } from "@/features/tour/format";
 import { mediaAction } from "./api";
 import { TextField } from "./fields";
 import type { Editor } from "./useTourEditor";
 
-/** Title, price, agent, facts, the guided story, and the cover. */
+/** Title, the guided story, and the cover. */
 export function InfoPanel({ editor }: { editor: Editor }) {
   const { doc, media, update, setMedia } = editor;
   const [coverFrom, setCoverFrom] = useState(media.cover?.from ?? "");
@@ -44,69 +42,6 @@ export function InfoPanel({ editor }: { editor: Editor }) {
           <TextField label="Title" name="title" value={doc.title} maxLength={80} onChange={(v) => update((d) => (d.title = v))} />
           <TextField label="Area" name="area" value={doc.area} maxLength={80} placeholder="Kilimani, Nairobi" onChange={(v) => update((d) => (d.area = v))} />
           <TextField label="Short summary (link previews)" name="summary" value={doc.summary} maxLength={300} multiline onChange={(v) => update((d) => (d.summary = v))} />
-        </div>
-
-        <div className="box">
-          <h3>Listing extras (optional)</h3>
-          <p className="hint-text">Leave these empty for agents&apos; websites: the tour then shows no price and no WhatsApp button.</p>
-          <label className="field">
-            <span>Price in KES</span>
-            <input
-              type="text"
-              inputMode="numeric"
-              name="price"
-              value={doc.priceKes === null ? "" : String(doc.priceKes)}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/[^\d]/g, "");
-                update((d) => (d.priceKes = digits ? Number(digits) : null));
-              }}
-            />
-          </label>
-          <TextField label="Agent's name" name="agent" value={doc.agentName} maxLength={60} onChange={(v) => update((d) => (d.agentName = v))} />
-          <TextField
-            label="Agent's WhatsApp number (international, no +)"
-            name="whatsapp"
-            type="tel"
-            value={doc.whatsapp}
-            maxLength={20}
-            placeholder="2547XXXXXXXX"
-            onChange={(v) => update((d) => (d.whatsapp = v.replace(/[^\d]/g, "")))}
-          />
-          {doc.whatsapp && isPlaceholderPhone(doc.whatsapp) && (
-            <p className="hint-text">That doesn&apos;t look like a full number yet (9 to 15 digits).</p>
-          )}
-        </div>
-
-        <div className="box">
-          <h3>Key facts</h3>
-          <ul className="rows">
-            {doc.facts.map((f, i) => (
-              <li key={i} className="row row--fact">
-                <input type="text" aria-label="Fact" placeholder="Service charge" value={f.label} maxLength={40} onChange={(e) => update((d) => (d.facts[i].label = e.target.value))} />
-                <input type="text" aria-label="Value" placeholder="KES 6,000 / month" value={f.value} maxLength={80} onChange={(e) => update((d) => (d.facts[i].value = e.target.value))} />
-                <select aria-label="Source" value={f.source} onChange={(e) => update((d) => (d.facts[i].source = e.target.value as Source))}>
-                  {SOURCES.map((s) => (
-                    <option key={s} value={s}>
-                      {SOURCE_LABELS[s]}
-                    </option>
-                  ))}
-                </select>
-                <button type="button" className="btn btn--small btn--danger" onClick={() => update((d) => d.facts.splice(i, 1))}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => update((d) => d.facts.push({ label: "", value: "", source: "agent" }))}
-          >
-            Add fact
-          </button>
-          <p className="hint-text" style={{ marginTop: 10 }}>
-            Say where each fact came from. &quot;Measured&quot; means you measured it yourself.
-          </p>
         </div>
       </div>
 

@@ -60,7 +60,6 @@ const doc = TourDoc.parse({
   version: 1,
   slug: "t",
   title: "Test flat",
-  whatsapp: "254700000000",
   plan: {
     rooms: [
       { id: "living", name: "Living", x: 0, y: 0, w: 3, d: 4 },
@@ -79,8 +78,8 @@ const doc = TourDoc.parse({
         { id: "l2", label: "corner", ...cornerA, yaw: at(20, s1)(cornerA), pitch: 0 },
       ],
       hotspots: [
-        { id: "h1", kind: "photo", label: "Tiles", yaw: 0, pitch: 0, source: "photographed", media: "close" },
-        { id: "h2", kind: "photo", label: "Gone", yaw: 0, pitch: 0, source: "photographed", media: "nope" },
+        { id: "h1", kind: "photo", label: "Tiles", yaw: 0, pitch: 0, media: "close" },
+        { id: "h2", kind: "photo", label: "Gone", yaw: 0, pitch: 0, media: "nope" },
       ],
     },
     {
@@ -121,7 +120,6 @@ test("compile drops broken references instead of crashing", () => {
   const tour = compileTour(doc, media);
   assert.deepEqual(tour.stops[0].hotspots.map((h) => h.id), ["h1"]);
   assert.deepEqual(tour.story, ["b", "a"]);
-  assert.equal(tour.capturedOn, "2026-12-07");
   assert.equal(tour.ogImage, "/tours/t/p1.thumb.jpg");
   assert.deepEqual(tour.plan?.bounds, { minX: 0, minY: 0, maxX: 6.5, maxY: 4 });
 });
@@ -135,11 +133,31 @@ test("checklist blocks publishing on errors and passes good spots", () => {
   assert.equal(canPublish(checkTour(fixedDoc(), media)), true);
 });
 
-test("WhatsApp is optional: empty is fine, half-typed is a warning", () => {
-  assert.equal(canPublish(checkTour({ ...fixedDoc(), whatsapp: "" }, media)), true);
-  const half = checkTour({ ...fixedDoc(), whatsapp: "2547" }, media);
-  assert.equal(canPublish(half), true);
-  assert.ok(half.some((c) => c.level === "warn" && /WhatsApp/.test(c.text)));
+test("tours saved with the old extras still load, and drop them", () => {
+  const old = TourDoc.parse({
+    version: 1,
+    slug: "old",
+    title: "Old",
+    priceKes: 5000000,
+    agentName: "A",
+    whatsapp: "254700000000",
+    facts: [{ label: "Beds", value: "2", source: "agent" }],
+    spots: [
+      {
+        id: "a",
+        name: "A",
+        pano: "p1",
+        x: 1,
+        y: 1,
+        hotspots: [
+          { id: "h", kind: "photo", label: "X", yaw: 0, pitch: 0, source: "agent", media: "close" },
+        ],
+      },
+    ],
+  });
+  assert.equal("priceKes" in old, false);
+  assert.equal("whatsapp" in old, false);
+  assert.equal("source" in old.spots[0].hotspots[0], false);
 });
 
 /** The test tour without its deliberate mistakes. */

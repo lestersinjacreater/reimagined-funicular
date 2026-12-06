@@ -69,8 +69,6 @@ def page_check(context, path: str, name: str, extra=None) -> None:
 def embed_extra(page, response) -> None:
     csp = response.headers.get("content-security-policy", "") if response else ""
     check("frame-ancestors *" in csp, "embed page may be shown inside agents' sites")
-    check(page.locator(".facts").count() == 0 and page.locator(".cta").count() == 0,
-          "embed shows the tour only (no price or WhatsApp)")
 
 
 with sync_playwright() as p:
@@ -110,8 +108,7 @@ with sync_playwright() as p:
         # The pages must not carry Studio data in their source either
         # (the page data Next.js sends along), not just hide it.
         for path, markers in ((f"/studio", ("tour-tile",)),
-                              (f"/studio/{TOUR}", ("northDeg", "landmarks")),
-                              ("/studio/stats", ("bars__label",))):
+                              (f"/studio/{TOUR}", ("northDeg", "landmarks"))):
             leaked = [m for m in markers if m in request.get(f"{LIVE}{path}").text()]
             check(not leaked, f"{path} sends no Studio data to signed-out visitors"
                   + (f" (found {', '.join(leaked)})" if leaked else ""))

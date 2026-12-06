@@ -10,14 +10,12 @@ needed.
 - **Tours** (`/t/<name>`): the tour on its own page.
   A guided walk room by room, a floor plan that shows
   where you are and which way you're looking, and
-  details to tap (photos, day/evening, clips, facts).
+  details to tap (photos, day/evening, clips, notes).
 - **Embeds** (`/embed/<name>`): the same tour, made
   to sit inside an agent's website with one `<iframe>`.
-- **Numbers** (`/studio/stats`): viewers, which site
-  they came from, time per room, what they tapped.
 
 Next.js 16, Photo Sphere Viewer 5 (MIT), Postgres for
-tours, media and numbers, sharp for the photos.
+tours and media, sharp for the photos.
 
 ## 1. Put it online (Vercel + Neon)
 
@@ -74,13 +72,10 @@ is copied in when the database is empty.
      was a full turn").
    - Add details, tick which spots connect, and press
      "Start viewers here" for the opening view.
-5. **Tour info.** Title, area, summary, facts (each
-   with where it came from), story order, cover image.
-   Price, agent and WhatsApp are optional; leave them
-   empty and they don't show.
+5. **Tour info.** Title, area, summary, story order,
+   cover image.
 6. **Preview.** The tour exactly as viewers will see
-   it, including unsaved changes. Previews are not
-   counted in the numbers.
+   it, including unsaved changes.
 7. **Publish.** Clear the ✕ items and press Publish.
    You get the link and the embed code.
 
@@ -101,10 +96,7 @@ Publish gives you this (with your domain and name):
 ```
 
 The agent pastes it where the tour should appear
-(WordPress: a "Custom HTML" block). Views from it
-show in Numbers as `embed:<their site>`. To label a
-link yourself, add `?src=` to it, for example
-`/t/<name>?src=facebook`.
+(WordPress: a "Custom HTML" block).
 
 ## 4. Run it on your machine (optional)
 
@@ -172,7 +164,7 @@ Postgres tables
   media_files    web copies (/media/<id>.jpg|mp4)
   uploads,
   upload_chunks  uploads in progress
-  tour_events    numbers
+  (tour_events: old, unused, left in place)
 content/tours/demo*.json   the built-in demo
 public/tours/demo/         demo web copies
 scripts/                   Python demo tools
@@ -186,9 +178,6 @@ src/features/
   map/        minimap
   story/      guided story bar
   hotspots/   detail sheets
-  facts/      facts and source tags
-  leads/      optional WhatsApp button
-  analytics/  events and numbers
   studio/     the Studio
 ```
 

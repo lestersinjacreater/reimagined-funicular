@@ -1,6 +1,5 @@
 import type { MediaManifest, TourDoc } from "@/features/content/schema";
 import { fitHeading, roomAt } from "@/features/geometry/plan";
-import { isPlaceholderPhone } from "@/features/tour/format";
 
 export type Check = {
   level: "ok" | "warn" | "error";
@@ -22,16 +21,12 @@ export function checkTour(doc: TourDoc, media: MediaManifest): Check[] {
   if (doc.spots.length === 0) {
     add("error", "Add at least one spot (a panorama you stood in).");
   }
-  if (doc.whatsapp && isPlaceholderPhone(doc.whatsapp)) {
-    add("warn", "The WhatsApp number looks incomplete. Leave it empty to hide the button.");
-  }
   if (!media.cover) {
     add("warn", "No cover image: link previews will use a panorama.");
   }
   if (doc.plan.rooms.length === 0) {
     add("warn", "No floor plan: the minimap and arrows need one.");
   }
-  if (doc.facts.length === 0) add("warn", "No key facts yet.");
 
   const noCaption: string[] = [];
   for (const spot of doc.spots) {

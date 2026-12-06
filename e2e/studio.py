@@ -223,8 +223,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Save", exact=True).click()
         wait_saved(page)
 
-        # ---- Preview: unsaved-safe, records nothing
-        before = sql(f"select count(*) from tour_events where tour = '{SLUG}'")
+        # ---- Preview
         page.get_by_role("tab", name="5. Preview").click()
         wait_viewer(page, "[data-testid=preview]")
         c.check(page.locator("[data-testid=preview] .minimap__spot").count() == 2, "Preview shows the tour and map")
@@ -238,8 +237,6 @@ with sync_playwright() as p:
         c.shot(page, "studio-preview")
         page.keyboard.press("Escape")
         time.sleep(1)
-        c.check(sql(f"select count(*) from tour_events where tour = '{SLUG}'") == before,
-                "previewing records no stats")
 
         # ---- publish in one click
         page.get_by_role("tab", name="6. Publish").click()
@@ -285,19 +282,15 @@ with sync_playwright() as p:
         frame = host.frame_locator("iframe")
         frame.locator(".psv-canvas").wait_for(timeout=60000)
         time.sleep(2)
-        c.check(frame.locator(".facts").count() == 0 and frame.locator(".cta").count() == 0,
-                "embed has no price or WhatsApp")
         c.check(frame.locator(".story__title").inner_text() == "Kitchen", "embed shows the tour inside the agent's page")
         c.shot(host, "phone-agent-site")
         host.close()
         time.sleep(2)
-        srcs = sql(f"select distinct src from tour_events where tour = '{SLUG}'")
-        c.check("embed:127.0.0.1" in srcs.split("\n"), f"embed views are tagged with the agent site ({srcs})")
 
-        # ---- the Numbers page, signed in
-        page.goto(f"{BASE}/studio/stats", wait_until="networkidle")
-        c.check(page.locator(".stats-tour h2", has_text=TITLE).count() == 1,
-                "Numbers page shows the test tour when signed in")
+        # ---- the extras are gone: no Numbers page, no tracking
+        c.check(page.request.get(f"{BASE}/studio/stats").status == 404, "no Numbers page")
+        c.check(page.request.post(f"{BASE}/api/track", data="{}").status in (404, 405),
+                "no tracking endpoint")
 
         # ---- unpublish: the photos stop loading for the public (#9)
         page.goto(f"{BASE}/studio/{SLUG}", wait_until="networkidle")
@@ -323,8 +316,7 @@ with sync_playwright() as p:
         # Signed out, the Studio pages must not carry Studio data in
         # their source either, not just hide it behind the login (#5).
         for path, markers in (("/studio", ("tour-tile", TITLE)),
-                              (f"/studio/{SLUG}", ("northDeg", "landmarks", "clip-gps", TITLE)),
-                              ("/studio/stats", ("bars__label", TITLE))):
+                              (f"/studio/{SLUG}", ("northDeg", "landmarks", "clip-gps", TITLE))):
             r = page.request.get(f"{BASE}{path}")
             body = r.text()
             leaked = [m for m in markers if m in body]

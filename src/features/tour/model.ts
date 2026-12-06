@@ -7,9 +7,9 @@
  * positive yaw turns right, positive pitch looks up.
  */
 
-import type { PanoData, Source } from "@/features/content/schema";
+import type { PanoData } from "@/features/content/schema";
 
-export type { PanoData, Source };
+export type { PanoData };
 
 type HotspotBase = {
   id: string;
@@ -17,7 +17,6 @@ type HotspotBase = {
   yaw: number;
   pitch: number;
   caption?: string;
-  source: Source;
 };
 
 export type PhotoHotspot = HotspotBase & {
@@ -72,8 +71,6 @@ export type Stop = {
   hotspots: Hotspot[];
 };
 
-export type Fact = { label: string; value: string; source: Source };
-
 export type PlanView = {
   rooms: { id: string; name: string; x: number; y: number; w: number; d: number }[];
   doors: { id: string; x: number; y: number }[];
@@ -86,13 +83,7 @@ export type Tour = {
   title: string;
   area: string;
   summary: string;
-  priceKes: number | null;
-  /** Date of the newest panorama, YYYY-MM-DD. */
-  capturedOn: string | null;
-  agentName: string;
-  whatsapp: string;
   ogImage: string | null;
-  facts: Fact[];
   story: string[];
   stops: Stop[];
   plan: PlanView | null;
