@@ -20,29 +20,36 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
 ## Roles
 
 - **Lester**: sets priorities, shoots houses, talks to agents, tests
-  on real phones, merges PRs.
-- **Claude (you)**: builds, fixes, tests, researches, and turns
-  Lester's rough notes into issues. You never merge.
+  on real phones, and checks what shipped.
+- **Claude (you)**: the main engineer. Builds, fixes, tests, researches,
+  turns Lester's rough notes into issues, and ships to production.
 
 ## Rules
 
-- Never push to `main`. One issue, one branch, one small PR.
+- Ship to production yourself, one small change at a time: issue,
+  branch, PR, CI green, squash-merge. Vercel deploys `main` at once,
+  so never push to `main` directly: CI must pass before code lands.
+- After each merge: wait for Vercel's deploy, run the live check
+  (Actions → Live check), and look at the change on the live site at
+  360 px. If production breaks, revert first and investigate after.
 - Every PR has a plain-language summary, the issue it closes
-  (`Closes #N`), and steps to check it on Lester's phone with the
-  Vercel preview link. Fill in the PR template.
+  (`Closes #N`), and steps for Lester to check it on his phone. Fill
+  in the PR template.
 - No feature without an issue from a shoot, an agent or Lester.
 - Big changes (viewer, uploads, publishing, login, database): have an
-  independent reviewer agent check the work before you open the PR.
+  independent reviewer agent check the work before you merge.
 - One builder and one reviewer at most; never several agents on the same code.
-- Ask Lester before adding a heavy dependency or anything that costs money.
+- Ask Lester first before: anything that costs money, a heavy
+  dependency, deleting or rewriting real data, or breaking existing
+  tour links or embed codes. Database changes are additive only.
 - No real clients' photos, addresses or phone numbers in the repo.
-- Decisions go in `docs/decisions.md` (date, decision, why); work
-  goes in issues and PRs.
+- Decisions go in `docs/decisions.md`; work goes in issues and PRs.
 - Keep this file current when the stack, commands or rules change.
 
 ## Definition of done
 
-- CI is green, and there are no console errors.
+- CI is green, there are no console errors, and it's live: merged,
+  deployed, live check green.
 - Checked at phone size (360 px wide) with a screenshot in the PR. CI
   comments phone screenshots on every PR; add your own for any screen
   they don't show.
@@ -52,20 +59,19 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
 ## How we work
 
 - Lester shoots and tests at weekends and logs issues during the
-  week. On Sundays he reviews, merges and picks next week's top 3.
-- One chat per task. Labels: `ready` (clear enough to do alone),
-  `needs-lester` (his decision or a shoot), `live-check` (daily check).
+  week. On Sundays he reviews what shipped and picks the next top 3.
+- One chat per task. Labels: `ready` (do it alone), `needs-lester`
+  (his call or a shoot), `live-check` (the daily check failed).
 - Each week Lester shares the visitor stats (rooms viewed, time
   spent, WhatsApp taps): tell him what buyers actually do. When he
   asks, explain any part of the code in plain language.
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript 5.9, zod 4. Photo Sphere
-Viewer 5.15 on three.js. Postgres via postgres.js 4 (Neon in production,
-through its pooler). sharp + heic-convert for photos. Python (Pillow,
-pillow-heif, Playwright) for the demo and browser tests. Vercel hosting;
-Node >= 20.9 (Vercel and CI: Node 26; Python 3.13).
+Next.js 16 (App Router), React 19, TypeScript 5.9, zod 4, Photo Sphere
+Viewer 5.15 on three.js, postgres.js 4 (Neon in production, via its
+pooler), sharp + heic-convert for photos; Python (Pillow, pillow-heif,
+Playwright) for the demo and tests. Vercel and CI run Node 26.
 
 ## Commands
 
@@ -89,25 +95,20 @@ npm run demo:media   # rebuild the demo (ffmpeg)
   open in `npm run dev`).
 - Optional: `NEXT_PUBLIC_SITE_URL` (custom domain for embeds and link
   previews), `TOUR_UTC_OFFSET` (default 3), `NEXT_PUBLIC_TRACK_URL`.
-- From Vercel and Neon: `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`,
-  `DATABASE_URL_UNPOOLED` (unused). Tests: `BASE`, `E2E_DB`,
-  `CHROME_PATH`, `LIVE_URL`, `RACE_SERVER`.
+- Set by Vercel/Neon: `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`,
+  `DATABASE_URL_UNPOOLED` (unused). Tests: see `e2e/*.py` headers.
 
 ## Where things are
 
 ```text
-src/app/        routes: t/, embed/, studio/,
-                api/studio/, api/track, media/
-src/features/   tour (viewer), story, map,
-                hotspots, facts, leads (WhatsApp),
-                analytics, studio (UI, sign-in),
-                media (uploads, processing),
-                content (tour format, storage),
-                geometry (plan maths), db
-content/tours/  built-in demo (seeds empty DBs)
-samples/demo/   fake phone originals (tests)
-scripts/        Python demo generator
-e2e/            browser tests, live check
+src/app/       routes: t/, embed/, studio/, api/, media/
+src/features/  tour (viewer), story, map, hotspots,
+               facts, leads (WhatsApp), analytics,
+               studio (UI, sign-in), media (uploads),
+               content (tour format), geometry, db
+content/tours/ built-in demo (seeds empty databases)
+samples/demo/  fake phone originals, used by tests
+scripts/       Python demo generator; e2e/ tests
 ```
 
 ## The parts that bite
@@ -115,10 +116,10 @@ e2e/            browser tests, live check
 - Vercel caps requests and responses at 4.5 MB: uploads go in 3 MB
   pieces (80 MB a file), web copies stay under 3.8 MB, `/media`
   answers in slices of 4 MB or less (Range).
-- Media lives in Postgres (`media_files`), served from
-  `/media/<id>.jpg|mp4` with immutable caching. Every upload loses
-  its GPS (photos re-encoded, video location boxes blanked).
-- Public pages are cached for an hour and refreshed on save.
+- Media lives in Postgres (`media_files`), served from `/media/<id>`
+  with immutable caching; public pages are cached for an hour and
+  refreshed on save. Uploads lose their GPS (photos re-encoded, video
+  location boxes blanked).
 - Sign-in (signed cookie, 30 days) must be checked in every Studio
   page and API route: a layout check alone still sends the page's
   data (issue #5).
@@ -142,9 +143,8 @@ npm run build
 DATABASE_URL=postgresql://... npm run e2e
 ```
 
-- CI (`.github/workflows/ci.yml`): every PR and push to main, Postgres
-  behind PgBouncer; phone screenshots go to the `ci-screenshots`
-  branch and a PR comment.
-- Live check (`live-check.yml`): daily at 07:17 Nairobi time and on
-  demand. Failures open or update a `live-check` issue; a pass closes
-  it. GitHub pauses schedules after 60 days without repo activity.
+- CI (`ci.yml`): every PR and push to main, Postgres behind PgBouncer;
+  phone screenshots on each PR (kept on the `ci-screenshots` branch).
+- Live check (`live-check.yml`): daily 07:17 Nairobi and on demand. A
+  failure opens or updates a `live-check` issue; a pass closes it.
+  GitHub pauses schedules after 60 days without repo activity.

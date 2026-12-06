@@ -6,10 +6,11 @@ Closes #
 
 ## Check it on your phone
 
-<!-- Steps with the Vercel preview link (Vercel comments it below).
-Sign in to Vercel in your phone's browser first: previews are private. -->
+<!-- Steps for Lester on the live site once this ships (it deploys
+as soon as it's merged). Before that, Vercel's preview link (in its
+comment below) works if he's signed in to Vercel on his phone. -->
 
-1. Open the preview link.
+1. Open https://reimagined-funicular-dun.vercel.app/
 2.
 
 ## Screenshot (360 px wide)
@@ -21,7 +22,7 @@ doesn't show. -->
 
 - [ ] CI is green (type-check, unit tests, build, browser tests)
 - [ ] Checked at 360 px, no console errors
-- [ ]
+- [ ] After merging: deployed, live check green
 
 ## Risks
 

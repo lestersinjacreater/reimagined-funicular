@@ -70,3 +70,19 @@ tests on real phones and merges; Claude builds and never merges.
 
 **Why:** work shouldn't depend on chat history, and nothing should
 reach the live site without passing tests and Lester's review.
+
+## 2026-12-06: Claude ships straight to production
+
+**Decision:** Claude is the main engineer and ships changes to
+production itself: each change goes through a PR, and Claude merges
+it as soon as CI is green (Vercel then deploys `main`). Lester no
+longer reviews before release; he checks what shipped on his phone
+and sets the priorities. This replaces "Lester merges" in "How we
+build" above.
+
+**Why:** Lester's call, for speed. The safeguards that stay: CI must
+pass before anything lands on `main`, an independent reviewer agent
+checks big changes, the live check runs after every release, and a
+bad release is reverted first and investigated after. Claude still
+asks Lester before anything that costs money, heavy dependencies,
+deleting real data, or breaking existing tour links or embed codes.
