@@ -24,3 +24,8 @@ __pycache__/
 
 # Written by `next dev` for AI coding tools
 AGENTS.md
+
+# Browser test output
+/e2e/screenshots/
+/e2e/server.log
+/live-report.md

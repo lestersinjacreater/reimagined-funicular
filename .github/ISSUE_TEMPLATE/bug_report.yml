@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in a tour or the Studio didn't work. Quick to fill in on a phone.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Tour link
+      description: Where it happened. Copy it from the address bar.
+      placeholder: https://reimagined-funicular-dun.vercel.app/t/...
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      placeholder: e.g. Samsung A15, Chrome
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - Wi-Fi
+        - Mobile data (4G or 5G)
+        - Mobile data (slow or 3G)
+        - Not sure
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      placeholder: I tapped the kitchen arrow and the screen went black.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What I expected
+      placeholder: To walk into the kitchen.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Tap here, then attach a screenshot or a screen recording.

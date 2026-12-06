@@ -1,0 +1,4 @@
+# Browser tests (e2e/). The tests drive the system Google Chrome, so
+# no browser download is needed. Also install scripts/requirements.txt
+# (Pillow and pillow-heif make the test files).
+playwright==1.63.0

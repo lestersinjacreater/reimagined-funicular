@@ -139,6 +139,11 @@ ask for a password unless `STUDIO_PASSWORD` is set.
 | `npm test` | geometry, media and data tests |
 | `npm run demo:media` | rebuild the demo tour (Python) |
 | `npm run test:py` | tests for the demo scripts |
+| `npm run e2e` | browser tests against a production build |
+| `npm run live-check` | check the live site at phone size |
+
+How we build (rules, testing, definition of done): see
+[CLAUDE.md](CLAUDE.md). Decisions so far: [docs/decisions.md](docs/decisions.md).
 
 ## How the accuracy works
 
