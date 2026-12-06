@@ -310,7 +310,6 @@ def tour_doc() -> dict:
          "w": r["w"], "d": r["d"], "ceilingM": CEILING}
         for rid, r in ROOMS.items()
     ]
-    total = sum(r["w"] * r["d"] for r in ROOMS.values())
     corner = lambda x, y: {"x": x, "y": y}
     return {
         "version": 1,
@@ -319,9 +318,6 @@ def tour_doc() -> dict:
         "title": "1-bed apartment, Kilimani (demo)",
         "area": "Kilimani, Nairobi",
         "summary": "A demo walk-through built from phone panoramas.",
-        "priceKes": None,
-        "agentName": "Demo Agent",
-        "whatsapp": "",
         "northDeg": NORTH,
         "plan": {
             "rooms": rooms,
@@ -341,12 +337,12 @@ def tour_doc() -> dict:
                 ],
                 "hotspots": [
                     spot_hotspot(living, LAMP, LAMP["z"], id="evening", kind="swap",
-                                 label="Lights on", source="photographed",
+                                 label="Lights on",
                                  before="living-day", after="living-evening",
                                  beforeLabel="Daytime", afterLabel="Evening",
                                  caption="Same spot, afternoon and evening."),
                     spot_hotspot(living, corner(0.0, 2.0), 1.5, id="size",
-                                 kind="info", label="Room size", source="measured",
+                                 kind="info", label="Room size",
                                  title="Living room",
                                  lines=["5.0 m x 4.0 m (20 m2)", "Ceiling 2.7 m"]),
                 ],
@@ -363,13 +359,13 @@ def tour_doc() -> dict:
                 ],
                 "hotspots": [
                     spot_hotspot(kitchen, TAP, 1.05, id="tap", kind="clip",
-                                 label="Run the tap", source="photographed",
+                                 label="Run the tap",
                                  media="tap", caption="Water pressure, filmed on site."),
                     spot_hotspot(kitchen, corner(5.9, 0.0), 0.95, id="finishes",
-                                 kind="photo", label="Finishes", source="photographed",
+                                 kind="photo", label="Finishes",
                                  media="finishes", caption="Tiles and counter up close."),
                     spot_hotspot(kitchen, WINDOWS[1], 1.6, id="water", kind="info",
-                                 label="Water", source="agent", title="Water supply",
+                                 label="Water", title="Water supply",
                                  lines=["5,000 L tank", "Borehole backup"]),
                 ],
             },
@@ -385,10 +381,10 @@ def tour_doc() -> dict:
                 ],
                 "hotspots": [
                     spot_hotspot(bedroom, WARDROBE, 1.2, id="wardrobe", kind="photo",
-                                 label="Wardrobe", source="photographed",
+                                 label="Wardrobe",
                                  media="wardrobe", caption="Hanging space and shelves."),
                     spot_hotspot(bedroom, corner(0.0, 6.2), 1.5, id="size",
-                                 kind="info", label="Room size", source="measured",
+                                 kind="info", label="Room size",
                                  title="Bedroom",
                                  lines=["3.8 m x 3.4 m (12.9 m2)", "Ceiling 2.7 m"]),
                 ],
@@ -399,16 +395,6 @@ def tour_doc() -> dict:
             {"a": "living", "b": "bedroom", "via": "d-bedroom"},
         ],
         "story": ["living", "kitchen", "bedroom"],
-        "facts": [
-            {"label": "Bedrooms", "value": "1", "source": "agent"},
-            {"label": "Floor area", "value": f"{total:.1f} m2 (3 rooms)",
-             "source": "measured"},
-            {"label": "Service charge", "value": "KES 6,000 / month",
-             "source": "agent"},
-            {"label": "Water", "value": "5,000 L tank + borehole",
-             "source": "agent"},
-            {"label": "Parking", "value": "1 slot", "source": "agent"},
-        ],
     }
 
 

@@ -3,8 +3,6 @@
 import { useState } from "react";
 import {
   Hotspot,
-  SOURCES,
-  SOURCE_LABELS,
   type Hotspot as HotspotType,
   type HotspotKind,
   type MediaItem,
@@ -21,7 +19,7 @@ const KIND_LABELS: Record<HotspotKind, string> = {
   photo: "Close-up photo",
   swap: "Two photos to swap (e.g. day / evening)",
   clip: "Short video clip",
-  info: "Facts list",
+  info: "List of notes",
 };
 
 /** Builds a fresh hotspot of another kind, keeping the shared fields. */
@@ -31,7 +29,7 @@ function convert(h: HotspotType, kind: HotspotKind, media: MediaItem[]): Hotspot
   const clips = media.filter((m) => m.kind === "clip");
   switch (kind) {
     case "photo":
-      return { ...base, kind, media: photos[0]?.id ?? "", source: "photographed" };
+      return { ...base, kind, media: photos[0]?.id ?? "" };
     case "swap":
       return {
         ...base,
@@ -40,12 +38,11 @@ function convert(h: HotspotType, kind: HotspotKind, media: MediaItem[]): Hotspot
         after: photos[1]?.id ?? photos[0]?.id ?? "",
         beforeLabel: "Daytime",
         afterLabel: "Evening",
-        source: "photographed",
       };
     case "clip":
-      return { ...base, kind, media: clips[0]?.id ?? "", source: "photographed" };
+      return { ...base, kind, media: clips[0]?.id ?? "" };
     case "info":
-      return { ...base, kind, title: h.label || "Details", lines: [], source: "agent" };
+      return { ...base, kind, title: h.label || "Details", lines: [] };
   }
 }
 
@@ -165,19 +162,6 @@ export function DetailEditor({ value, media, onSave, onCancel }: Props) {
         <span>Caption (optional)</span>
         <input type="text" name="caption" value={h.caption ?? ""} maxLength={280} onChange={(e) => set({ caption: e.target.value })} />
       </label>
-      <label className="field">
-        <span>Where this came from</span>
-        <select name="source" value={h.source} onChange={(e) => set({ source: e.target.value as HotspotType["source"] })}>
-          {SOURCES.map((s) => (
-            <option key={s} value={s}>
-              {SOURCE_LABELS[s]}
-            </option>
-          ))}
-        </select>
-      </label>
-      {h.source === "illustrative" && (
-        <p className="hint-text">Viewers will see an &quot;Illustrative&quot; tag on this.</p>
-      )}
       {error && <p className="notice notice--error">{error}</p>}
       <div className="field-row">
         <button type="button" className="btn btn--primary" onClick={save}>

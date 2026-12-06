@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClipHotspot, Hotspot, SwapHotspot } from "@/features/tour/model";
 import { formatTakenAt, formatTime } from "@/features/tour/format";
-import { SourceTag } from "@/features/facts/SourceTag";
 
 type Props = {
   hotspot: Hotspot;
@@ -49,10 +48,11 @@ export function HotspotSheet({ hotspot, stopName, onClose }: Props) {
           <div>
             <p className="sheet__room">{stopName}</p>
             <h2 className="sheet__title">{title}</h2>
-            <p className="sheet__meta">
-              <SourceTag source={hotspot.source} />
-              {taken && hotspot.kind !== "swap" && <span>{taken}</span>}
-            </p>
+            {taken && hotspot.kind !== "swap" && (
+              <p className="sheet__meta">
+                <span>{taken}</span>
+              </p>
+            )}
           </div>
           <button
             ref={closeRef}

@@ -35,6 +35,8 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
 - Every PR has a plain-language summary, the issue it closes
   (`Closes #N`), and steps for Lester to check it on his phone. Fill
   in the PR template.
+- Scope: two things only, a Studio to make the tour and a viewer to
+  watch it. No extras (no WhatsApp, prices, stats, listings).
 - No feature without an issue from a shoot, an agent or Lester.
 - Big changes (viewer, uploads, publishing, login, database): have an
   independent reviewer agent check the work before you merge.
@@ -63,8 +65,7 @@ Live: https://reimagined-funicular-dun.vercel.app (Vercel; Neon after #1).
   (his call or a shoot), `live-check` (the daily check failed).
 - Write to Lester in short, plain sentences: what he must do, what
   you need, or a quick question. Details go in the PR or issue.
-- Each week Lester shares the visitor stats: tell him what buyers
-  actually do. Explain code in plain language when he asks.
+- Explain code in plain language when he asks.
 
 ## Stack
 
@@ -94,7 +95,7 @@ npm run demo:media   # rebuild the demo (ffmpeg)
 - `STUDIO_PASSWORD`: turns the Studio on (unset: off in production,
   open in `npm run dev`).
 - Optional: `NEXT_PUBLIC_SITE_URL` (custom domain for embeds and link
-  previews), `TOUR_UTC_OFFSET` (default 3), `NEXT_PUBLIC_TRACK_URL`.
+  previews), `TOUR_UTC_OFFSET` (default 3).
 - Set by Vercel/Neon: `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`,
   `DATABASE_URL_UNPOOLED` (unused). Tests: see `e2e/*.py` headers.
 
@@ -103,7 +104,6 @@ npm run demo:media   # rebuild the demo (ffmpeg)
 ```text
 src/app/       routes: t/, embed/, studio/, api/, media/
 src/features/  tour (viewer), story, map, hotspots,
-               facts, leads (WhatsApp), analytics,
                studio (UI, sign-in), media (uploads),
                content (tour format), geometry, db
 content/tours/ built-in demo (seeds empty databases)

@@ -71,8 +71,7 @@ with sync_playwright() as p:
         c.check(page.locator(".story__title").inner_text() == "Living room", "starts in the living room")
         c.check(page.locator(".minimap__spot").count() == 3, "minimap shows the 3 spots")
         c.check(page.locator(".story__spots .spot").count() == 2, "story lists the living room's 2 details")
-        c.check(page.locator(".facts__price").inner_text() == "Details", "no price on the demo")
-        c.check(page.locator(".cta").count() == 0, "no WhatsApp button without a number")
+        c.check(page.locator(".facts, .cta").count() == 0, "no price or WhatsApp button")
 
         # Day/evening swap
         page.locator(".spot--swap").click()
@@ -144,8 +143,6 @@ with sync_playwright() as p:
         c.watch(embed)
         response = embed.goto(f"{BASE}/embed/demo", wait_until="networkidle")
         wait_viewer(embed)
-        c.check(embed.locator(".facts").count() == 0 and embed.locator(".cta").count() == 0,
-                "embed has no price or WhatsApp")
         csp = response.headers.get("content-security-policy", "")
         c.check("frame-ancestors *" in csp, "embed may be framed by any site")
         c.shot(embed, "phone-embed")

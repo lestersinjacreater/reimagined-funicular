@@ -116,3 +116,18 @@ published are only served to a signed-in Studio.
 and its photos shouldn't stay reachable. A visitor's own browser may
 still keep what it already showed them, and WhatsApp and Facebook
 keep their own copy of a shared link's preview image.
+
+## 2026-12-06: Only the Studio and the viewer
+
+**Decision:** the product is two things: a Studio that makes the
+tour and a viewer that shows it. Removed: WhatsApp button, price,
+agent name, key facts, source tags, and visitor numbers (tracking,
+the Numbers page). This replaces the WhatsApp decision above and
+the "price, agent name and WhatsApp are optional" line. Old tour
+files that still hold those fields load fine; the fields are
+ignored and dropped on the next save. The `tour_events` table is
+no longer created or used; it is left alone (database changes are
+additive only).
+
+**Why:** Lester wants a simple, light app. Agents already have
+their own WhatsApp, prices and stats on their own sites.

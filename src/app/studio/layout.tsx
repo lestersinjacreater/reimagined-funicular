@@ -21,7 +21,6 @@ function Shell({ children, signOut }: { children: ReactNode; signOut?: boolean }
         </Link>
         <nav className="studio__nav">
           <Link href="/studio">Tours</Link>
-          <Link href="/studio/stats">Numbers</Link>
           <Link href="/" target="_blank">
             Public site
           </Link>

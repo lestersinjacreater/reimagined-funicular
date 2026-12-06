@@ -5,7 +5,7 @@ import type { Stop, Tour } from "@/features/tour/model";
 type Props = {
   tour: Tour;
   current: Stop;
-  onGo: (stopId: string, direction: "next" | "prev") => void;
+  onGo: (stopId: string) => void;
   /** Opens one of this room's hotspots from the list. */
   onSpot: (hotspotId: string) => void;
 };
@@ -46,7 +46,7 @@ export function StoryBar({ tour, current, onGo, onSpot }: Props) {
           <button
             type="button"
             className="story__btn"
-            onClick={() => prevId && onGo(prevId, "prev")}
+            onClick={() => prevId && onGo(prevId)}
             disabled={!prevId}
             aria-label="Previous room"
           >
@@ -62,7 +62,7 @@ export function StoryBar({ tour, current, onGo, onSpot }: Props) {
           <button
             type="button"
             className="story__btn story__btn--next"
-            onClick={() => nextId && onGo(nextId, "next")}
+            onClick={() => nextId && onGo(nextId)}
             disabled={!nextId}
             aria-label="Next room"
           >

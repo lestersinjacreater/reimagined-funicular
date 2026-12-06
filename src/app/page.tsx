@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { listPublicTours } from "@/features/content/store";
-import { formatKes } from "@/features/tour/format";
 
 // Cached, and refreshed whenever the Studio saves a change.
 export const revalidate = 3600;
@@ -36,9 +35,6 @@ export default async function Home() {
                   <img src={tour.ogImage} alt="" className="card__img" />
                 )}
                 <span className="card__body">
-                  {tour.priceKes !== null && (
-                    <span className="card__price">{formatKes(tour.priceKes)}</span>
-                  )}
                   <span className="card__title">{tour.title}</span>
                   <span className="card__meta">
                     {tour.area} · {tour.stops.length}{" "}

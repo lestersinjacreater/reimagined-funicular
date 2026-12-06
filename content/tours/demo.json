@@ -5,9 +5,6 @@
   "title": "1-bed apartment, Kilimani (demo)",
   "area": "Kilimani, Nairobi",
   "summary": "A demo walk-through built from phone panoramas.",
-  "priceKes": null,
-  "agentName": "Demo Agent",
-  "whatsapp": "",
   "northDeg": 20.0,
   "plan": {
     "rooms": [
@@ -95,7 +92,6 @@
           "id": "evening",
           "kind": "swap",
           "label": "Lights on",
-          "source": "photographed",
           "before": "living-day",
           "after": "living-evening",
           "beforeLabel": "Daytime",
@@ -108,7 +104,6 @@
           "id": "size",
           "kind": "info",
           "label": "Room size",
-          "source": "measured",
           "title": "Living room",
           "lines": [
             "5.0 m x 4.0 m (20 m2)",
@@ -159,7 +154,6 @@
           "id": "tap",
           "kind": "clip",
           "label": "Run the tap",
-          "source": "photographed",
           "media": "tap",
           "caption": "Water pressure, filmed on site.",
           "yaw": -51.6,
@@ -169,7 +163,6 @@
           "id": "finishes",
           "kind": "photo",
           "label": "Finishes",
-          "source": "photographed",
           "media": "finishes",
           "caption": "Tiles and counter up close.",
           "yaw": -78.4,
@@ -179,7 +172,6 @@
           "id": "water",
           "kind": "info",
           "label": "Water",
-          "source": "agent",
           "title": "Water supply",
           "lines": [
             "5,000 L tank",
@@ -230,7 +222,6 @@
           "id": "wardrobe",
           "kind": "photo",
           "label": "Wardrobe",
-          "source": "photographed",
           "media": "wardrobe",
           "caption": "Hanging space and shelves.",
           "yaw": -62.9,
@@ -240,7 +231,6 @@
           "id": "size",
           "kind": "info",
           "label": "Room size",
-          "source": "measured",
           "title": "Bedroom",
           "lines": [
             "3.8 m x 3.4 m (12.9 m2)",
@@ -268,32 +258,5 @@
     "living",
     "kitchen",
     "bedroom"
-  ],
-  "facts": [
-    {
-      "label": "Bedrooms",
-      "value": "1",
-      "source": "agent"
-    },
-    {
-      "label": "Floor area",
-      "value": "40.7 m2 (3 rooms)",
-      "source": "measured"
-    },
-    {
-      "label": "Service charge",
-      "value": "KES 6,000 / month",
-      "source": "agent"
-    },
-    {
-      "label": "Water",
-      "value": "5,000 L tank + borehole",
-      "source": "agent"
-    },
-    {
-      "label": "Parking",
-      "value": "1 slot",
-      "source": "agent"
-    }
   ]
 }

@@ -91,11 +91,6 @@ export function compileTour(doc: TourDoc, media: MediaManifest): Tour {
   const stopIds = new Set(stops.map((s) => s.id));
   const story = doc.story.filter((id) => stopIds.has(id));
 
-  const panoDates = stops
-    .map((s) => s.takenAt?.slice(0, 10))
-    .filter((d): d is string => Boolean(d))
-    .sort();
-
   const bounds = planBounds(stops, doc.plan.rooms);
   const firstThumb = spots.map((s) => byId.get(s.pano)?.thumb).find(Boolean);
 
@@ -104,12 +99,7 @@ export function compileTour(doc: TourDoc, media: MediaManifest): Tour {
     title: doc.title,
     area: doc.area,
     summary: doc.summary,
-    priceKes: doc.priceKes,
-    capturedOn: panoDates.at(-1) ?? null,
-    agentName: doc.agentName,
-    whatsapp: doc.whatsapp,
     ogImage: media.cover?.src ?? firstThumb ?? null,
-    facts: doc.facts,
     story: story.length ? story : stops.map((s) => s.id),
     stops,
     plan:
@@ -142,7 +132,6 @@ function resolveHotspot(
     yaw: h.yaw,
     pitch: h.pitch,
     caption: h.caption,
-    source: h.source,
   };
   switch (h.kind) {
     case "photo": {

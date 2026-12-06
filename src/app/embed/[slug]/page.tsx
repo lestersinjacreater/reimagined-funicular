@@ -6,9 +6,7 @@ import { TourExperience } from "@/features/tour/TourExperience";
 type Params = { params: Promise<{ slug: string }> };
 
 /**
- * The tour for agents' own websites, inside an <iframe>. Same viewer,
- * without the listing extras (price, WhatsApp): the agent's page has
- * those already.
+ * The tour for agents' own websites, inside an <iframe>. Same viewer.
  */
 export const revalidate = 3600;
 
